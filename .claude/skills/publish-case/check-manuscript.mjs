@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { buildBodyBlock } from '../write-case/export-naver.mjs';
 
 const BANNED = [
   '말끔히', '완벽히', '완연히', '확실히', '새 차처럼', '걱정 없이',
@@ -71,6 +72,35 @@ const countNoSpace = (s) => String(s ?? '').replace(/\s/g, '').length;
 /** 검사 결과 한 줄. level: pass | warn | fail */
 const row = (level, label, value, note = '') => ({ level, label, value, note });
 
+// 네이버 형식 (작성지침 §5 붙여넣기 형식)
+const LIST_MARK = /^\s*(?:[-*•>#]|\d+[.)]\s)/; // 줄 첫머리 목록·인용·제목 기호
+const LIST_TAG = /<\/?(?:ul|ol|li)\b/i;
+// 한 줄에 두 문장 — 문장부호 뒤 공백 다음에 글이 이어진다. 말줄임표(..)·소수점(2.2D)은 제외
+const TWO_SENTENCES = /(?<!\.)[.?!](?!\.)\s+\S/;
+const TAG_OK = /^[가-힣A-Za-z0-9]+$/; // 네이버 태그 — 한글·영문·숫자만
+const HASHTAG_LINE = /^#[^\s#]+(?: #[^\s#]+)*$/; // 본문 마지막 줄 "#태그1 #태그2 …"
+
+export function checkNaverFormat(block) {
+  const problems = [];
+  const lines = String(block ?? '').split(/\r?\n/);
+  while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+  const last = lines.length - 1;
+  const hasHashtagLine = last >= 0 && HASHTAG_LINE.test(lines[last].trim());
+  if (!hasHashtagLine) problems.push('마지막 줄에 해시태그 줄 없음');
+  lines.forEach((line, i) => {
+      const at = `${i + 1}행`;
+      if (i === last && hasHashtagLine) return; // 해시태그 줄은 "#" 기호 검사에서 예외
+      const rest = line.replace(/^(Q|A)\.\s/, ''); // Q./A. 표기는 예외
+      if (LIST_MARK.test(rest)) problems.push(`${at} 목록 기호`);
+      if (line.includes('**')) problems.push(`${at} **`);
+      if (LIST_TAG.test(line)) problems.push(`${at} 목록 태그`);
+      if (TWO_SENTENCES.test(rest)) problems.push(`${at} 한 줄 두 문장: "${line.slice(0, 30)}…"`);
+    });
+  return problems.length === 0
+    ? row('pass', '네이버 형식', '목록·기호 없음 · 한 줄 한 문장 · 해시태그 줄 있음')
+    : row('fail', '네이버 형식', `${problems.length}건`, problems.join(' / '));
+}
+
 export function checkDraft(draft) {
   const out = [];
   const n = draft.naver ?? {};
@@ -98,8 +128,20 @@ export function checkDraft(draft) {
     out.push(c === 3 ? row('pass', label, `${c}개`) : row('fail', label, `${c}개`, '정확히 3개여야 합니다'));
   }
 
-  const nTags = Array.isArray(n.tags) ? n.tags.length : 0;
-  out.push(nTags === 30 ? row('pass', '태그 (네이버)', `${nTags}개`) : row('fail', '태그 (네이버)', `${nTags}개`, '30개여야 합니다'));
+  // 네이버 태그 — 최대 30개, 한글·영문·숫자만 (작성지침 §5, 2026-12-13 개정 — 이전에는 정확히 30개)
+  // 특수문자·띄어쓰기가 든 태그는 네이버가 등록을 거부한다.
+  const nTagList = Array.isArray(n.tags) ? n.tags.map(String) : [];
+  const badTags = nTagList.filter((t) => !TAG_OK.test(t));
+  const tagIssues = [
+    ...(nTagList.length === 0 ? ['태그 없음'] : []),
+    ...(nTagList.length > 30 ? ['30개 초과'] : []),
+    ...(badTags.length ? [`특수문자·띄어쓰기: ${badTags.join(', ')}`] : []),
+  ];
+  out.push(
+    tagIssues.length === 0
+      ? row('pass', '태그 (네이버)', `${nTagList.length}개`, '30개 이하 · 한글·영문·숫자만')
+      : row('fail', '태그 (네이버)', `${nTagList.length}개`, tagIssues.join(' / '))
+  );
 
   const aTags = Array.isArray(fm.tags) ? fm.tags.length : 0;
   out.push(
@@ -138,6 +180,11 @@ export function checkDraft(draft) {
       ? row('pass', '볼드 마크업', '없음', '강조는 문장 구성으로')
       : row('fail', '볼드 마크업', `${starHits}개 세트`, '별표(*)를 제거해야 합니다')
   );
+
+  // ── 네이버 형식 — 붙여넣기 형식 (작성지침 §5, 2026-12-13 신설) ──
+  // 네이버 에디터가 목록 기호를 글머리 기호로 바꾼다. naver-blog.txt 의 본문 구역과
+  // 같은 결과(export-naver 의 buildBodyBlock)를 검사한다. Astro 본문은 대상이 아니다.
+  out.push(checkNaverFormat(buildBodyBlock(n)));
 
   // ── 감상·추임새 — 차량 상태와 작업 사실만 쓴다 (작성지침 §2, 2026-09-15 신설) ──
   const bodyText = [n.body, a.body].filter(Boolean).join('\n');
