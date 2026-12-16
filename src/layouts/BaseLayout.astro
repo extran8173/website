@@ -87,11 +87,19 @@ const ogImageUrl = new URL(ogImage, Astro.site).href;
 // Google 태그 관리자 컨테이너 ID — 이 한 곳에서만 관리한다.
 // GA4·전환 추적 등 태그는 GTM 웹 UI 에서 붙인다(코드 수정 불필요).
 const GTM_ID = 'GTM-57TMPLH';
-const gtmSnippet = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','${GTM_ID}');`;
+// 지연 로드 (2026-12-16): 페이지 로드(load)가 끝나고 브라우저가 한가해질 때, 또는 그 전에
+// 첫 스크롤·터치·클릭·키 입력이 있으면 그때 gtm.js 를 붙인다. 첫 화면 표시와 대역폭을 다투지 않게 하려는 것.
+//  - dataLayer 는 즉시 만든다 — 그 사이 push 된 값은 GTM 이 로드되며 순서대로 처리한다.
+//  - GTM 은 늦게 붙어도 DOM Ready·Window Loaded 이벤트를 스스로 보정해 발생시킨다(페이지뷰 정상 확인).
+//  - 한계: load 이전에 아무 입력 없이 떠난 방문은 집계되지 않는다.
+const gtmSnippet = `(function(w,d,l,i){w[l]=w[l]||[];var done=0,ev=['scroll','touchstart','pointerdown','keydown'];
+function load(){if(done)return;done=1;ev.forEach(function(e){w.removeEventListener(e,load,true)});
+w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement('script');j.async=true;
+j.src='https://www.googletagmanager.com/gtm.js?id='+i;d.head.appendChild(j)}
+ev.forEach(function(e){w.addEventListener(e,load,{capture:true,passive:true})});
+function idle(){'requestIdleCallback' in w?requestIdleCallback(load,{timeout:2000}):setTimeout(load,200)}
+d.readyState==='complete'?idle():w.addEventListener('load',idle);
+})(window,document,'dataLayer','${GTM_ID}');`;
 
 // ── JSON-LD ────────────────────────────────────────────
 // 한 페이지의 모든 노드를 @graph 하나에 담는다. 조립 규칙은 src/data/structuredData.ts 주석 참조.
@@ -124,7 +132,7 @@ const jsonLd = graph(nodes);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <!-- Google Tag Manager — head 최상단에 둔다(GTM 권장) -->
+    <!-- Google Tag Manager — 지연 로드(gtmSnippet 주석 참조). dataLayer 를 가장 먼저 만들도록 head 최상단 유지 -->
     <script is:inline set:html={gtmSnippet} />
     <!-- End Google Tag Manager -->
 

@@ -1,6 +1,7 @@
 /*
  * Pretendard 다이내믹 서브셋 (v1.3.9, 정적 인스턴스 woff2) — 생성 파일, 직접 고치지 말 것.
- * 불러오는 곳: src/layouts/BaseLayout.astro <head> (모든 페이지가 이 파일 하나를 캐시로 공유).
+ * 쓰는 곳: 빌드 때 scripts/inline-font-css.mjs 가 페이지별 필요한 규칙만 <head> 에 인라인한다.
+ *   개발 서버에서는 src/layouts/BaseLayout.astro 의 <link> 로 이 파일 전체를 쓴다.
  * 원본: npm pretendard@1.3.9 dist/web/static/pretendard-dynamic-subset.css
  * 사이트에서 쓰는 굵기만 남김: 300(btn-hero)·400·600·700(헤더·strong·th 기본 bold).
  *   ⚠️ 새 굵기를 쓰면 여기에 블록과 public/fonts/pretendard/ 파일을 함께 추가해야 한다 —

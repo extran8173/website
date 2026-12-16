@@ -4,6 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import fs from 'node:fs';
 import path from 'node:path';
+import inlineFontCss from './scripts/inline-font-css.mjs';
 
 // ── 사이트맵 lastmod ────────────────────────────────────
 // 주 1회 새 글이 올라가므로 크롤러가 신규·수정 페이지를 먼저 보게 한다.
@@ -68,6 +69,8 @@ export default defineConfig({
   site: 'https://motorrepair.co.kr',
   output: 'static',
   integrations: [
+    // 빌드 후 Pretendard @font-face 를 페이지별로 인라인 — 렌더링 차단 CSS 제거 (scripts/inline-font-css.mjs)
+    inlineFontCss(),
     mdx(),
     sitemap({
       serialize(item) {
@@ -94,6 +97,8 @@ export default defineConfig({
   ],
   build: {
     format: 'directory', // 트레일링 슬래시 URL (/services/) — 기획서 URL 규칙과 일치
+    // CSS 를 외부 파일 대신 <style> 로 넣는다 — 렌더링 차단 요청을 없애 FCP 를 앞당긴다 (페이지당 약 18KB, 압축 시 수 KB)
+    inlineStylesheets: 'always',
   },
   trailingSlash: 'always',
 });
