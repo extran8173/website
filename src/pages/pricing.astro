@@ -1,0 +1,227 @@
+---
+// 사이트맵 lastmod — 이 페이지 내용을 고칠 때 함께 갱신한다.
+export const LASTMOD = '2026-12-16';
+// 정비 비용 안내 — 원본: 모터리페어_AI팀/최종/2026-12-17_정비비용안내_v2.md (대표 결정 2026-12-16·17)
+// ⚠️ 금액·기준·포함 내용·오일 브랜드·문구는 원본 그대로다. 임의로 다듬지 않는다.
+//    금액·표 데이터는 src/data/pricing.ts 한 곳에 있다 — 페이지와 /llms.txt 가 함께 쓴다.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { business, cta } from '../data/business.ts';
+import { vatNotice, priceRows, fluids, diagnosisFee } from '../data/pricing.ts';
+
+export const title = '정비 비용 안내 | 동탄 수입차 정비소 모터리페어';
+export const description =
+  '엔진오일 161,000원부터, 미션오일(BMW ZF 8단) 400,000원, 브레이크 패드(BMW 5시리즈 앞) 180,000원부터 등 소모품 교환 비용을 안내합니다. 모든 금액은 부가세 별도이며, 작업 전에 견적을 안내합니다.';
+
+const notes = [
+  { k: '정기 점검:', v: '7가지 항목 34가지 점검' },
+  { k: '교환 부품 A/S:', v: '차량 제작사 기준과 동일한 1년 / 2만km를 적용합니다. (중정비도 동일합니다.)' },
+  { k: '보증 기간 차량 안내:', v: '보증 기간 중인 차량은 입고 시 미리 말씀해 주세요. 보증 수리 대상 항목은 공식 서비스센터 이용이 유리할 수 있어 사전에 안내해 드립니다.' },
+  { k: '당일 정비 및 일정:', v: '오일류·소모품은 대부분 당일 정비가 가능합니다. 진단이 필요한 증상이나 중정비는 전화 상담 시 소요 일정을 미리 안내합니다.' },
+  { k: '대차 안내:', v: '대차 2대를 운용하고 있습니다. 예약 시 미리 말씀해 주시면 준비해 드립니다.' },
+  { k: '판금·도색:', v: '제휴 전문 판금·도색 공장에서 작업합니다. 입고부터 출고까지 모터리페어가 직접 관리합니다.' },
+];
+
+// 구분이 바뀌는 첫 행 — 그룹 경계선 표시용
+const isGroupStart = (i: number) => i === 0 || priceRows[i - 1].group !== priceRows[i].group;
+
+// 금액이 정해지지 않은 항목 — 휴대폰 화면에서는 개별 카드 대신 카드 하나로 묶는다(PC 표는 개별 행 유지)
+const QUOTE = '차종별 견적';
+const isQuote = (r: (typeof priceRows)[number]) => r.price === QUOTE;
+const quoteItems = priceRows.filter(isQuote).map((r) => r.item);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/pricing/"
+  breadcrumbs={[{ name: '정비 비용 안내', path: '/pricing/' }]}
+>
+  <PageHero
+    label="소모품 교환 · 고장 진단 · 큰 수리"
+    heading="정비 비용 안내"
+    img="IMG-032"
+    imgAlt="동탄 수입차 정비소 기본 엔진오일 FUCHS TITAN"
+  />
+
+  {/* 1. 비용은 이렇게 정해집니다 */}
+  <section class="pr-sec">
+    <div class="container">
+      <h2 class="t-display-md">비용은 이렇게 정해집니다</h2>
+      <div class="pr-prose t-body">
+        <p>동탄(경기 화성)에서 BMW·벤츠·아우디·폭스바겐·미니·포르쉐 중심, 재규어·랜드로버·마세라티 등 유럽 수입차를 정비합니다.</p>
+        <p>정비는 ① 점검 → ② 견적 안내 → ③ 정비·기록의 3단계로 진행합니다.</p>
+        <p>먼저 교환 시기와 부품 상태를 확인하고, 원인을 알기 어려운 증상은 전용 진단기로 점검합니다.</p>
+        <p>교환이 필요한 부위와 상태를 안내한 뒤 반드시 <strong>작업 전에 견적을 안내</strong>하며, 잔량이 남은 부품은 남은 수치를 그대로 알려드리고 아직 쓸 수 있는 부품의 교환은 권하지 않습니다.</p>
+        <p>정비 과정은 모두 기록으로 남기고, 출고 시 작업 내용을 설명해 드립니다.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* 2. 소모품 교환 비용 */}
+  <section id="maintenance" class="pr-sec parchment">
+    <div class="container">
+      <h2 class="t-display-md">소모품 교환 비용</h2>
+      <p class="pr-vat t-body-strong">{vatNotice}</p>
+
+      <table class="pr-table">
+        <thead>
+          <tr>
+            <th scope="col">구분</th>
+            <th scope="col">항목</th>
+            <th scope="col">기준</th>
+            <th scope="col">금액</th>
+            <th scope="col">포함 내용</th>
+          </tr>
+        </thead>
+        <tbody>
+          {priceRows.map((r, i) => (
+            <tr class:list={[{ 'group-start': isGroupStart(i), 'is-quote': isQuote(r) }]}>
+              <td class="c-group" data-label="구분">{r.group}</td>
+              <th scope="row" class="c-item" data-label="항목">{r.item}</th>
+              <td class="c-basis" data-label="기준">{r.basis}</td>
+              <td class="c-price t-latin" data-label="금액">{r.price}</td>
+              <td class="c-inc" data-label="포함 내용">{r.includes}</td>
+            </tr>
+          ))}
+          {/* 휴대폰 전용 묶음 카드 — 1024px 이상에서는 숨긴다 */}
+          <tr class="quote-summary">
+            <th scope="row" class="c-item" data-label="항목">{quoteItems.join(' · ')}</th>
+            <td class="c-price" data-label="금액">{QUOTE}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="pr-prose t-body pr-after-table">
+        <p>표의 금액은 '기준' 칸의 차종·용량 기준입니다. 다른 차종은 차종별로 견적을 안내해 드립니다.</p>
+        <p>필터류는 주행 환경에 따라 교환 시기가 달라 상태를 확인한 뒤 안내합니다.</p>
+      </div>
+
+      <h3 class="pr-h3 t-body-strong">사용 오일·액</h3>
+      <ul class="pr-list t-body">
+        {fluids.map((f) => <li>{f}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  {/* 3. 고장 진단 비용 */}
+  <section id="diagnosis" class="pr-sec">
+    <div class="container">
+      <h2 class="t-display-md">고장 진단 비용</h2>
+      <p class="pr-fee t-body-strong">{diagnosisFee}</p>
+      <div class="pr-prose t-body">
+        <p>추측으로 고치면 비용만 늘어나기 때문에 진단부터 시작합니다.</p>
+        <p>BMW ISTA+, 벤츠 Xentry, 아우디 ODIS, VCDS, 포르쉐 PIWIS와 전기 신호 계측용 Picoscope를 사용해 원인을 확인합니다.</p>
+        <p>에어컨은 냉매 압력과 누설 부위를 계측하고, 냉각 계통은 압력 테스트로 새는 지점을 확인해 임시 보충이 아닌 원인 부위를 잡는 것을 목표로 합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* 4. 큰 수리 */}
+  <section id="powertrain" class="pr-sec dark">
+    <div class="container">
+      <h2 class="t-display-md">큰 수리(엔진·미션 등)</h2>
+      <div class="pr-prose t-body">
+        <p>엔진·미션 등 중정비도 진행하며, 수입차 서비스센터와 엔진 전문회사에서 20년 넘게 정비한 정비사가 작업합니다.</p>
+        <p>증상 진단 후 필요한 수리 범위와 부품을 확인해 반드시 <strong>작업 전에 견적을 안내</strong>하고 진행합니다.</p>
+        <p>입고 전 전화로 증상을 말씀해 주시면 예상 소요 일정을 미리 안내해 드립니다.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* 5. 비용과 함께 알아두실 것 */}
+  <section class="pr-sec parchment">
+    <div class="container">
+      <h2 class="t-display-md">비용과 함께 알아두실 것</h2>
+      <ul class="pr-notes">
+        {notes.map((n) => (
+          <li class="t-body"><strong>{n.k}</strong> {n.v}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* 6. 견적 문의 — 공용 CtaSection 과 같은 다크 타일 처리 */}
+  <section class="pr-cta">
+    <div class="container">
+      <h2 class="t-display-md">견적 문의</h2>
+      <p class="t-body pr-cta-lead">전화로 증상을 말씀해 주시면 상담이 가능하며, 네이버 예약을 통해서도 접수할 수 있습니다.</p>
+      <ul class="pr-cta-list t-body">
+        <li>전화 상담: <a href={cta.callHref} class="t-latin">{business.phone.display}</a></li>
+        <li>운영시간: 월–금 08:30–18:30 · 토 08:30–15:00 · 일요일 휴무</li>
+      </ul>
+      <div class="pr-cta-buttons">
+        <a href={cta.callHref} class="btn btn-call">{cta.callLabel}</a>
+        <a href={cta.naverHref} target="_blank" rel="noopener noreferrer" class="btn btn-naver">{cta.naverLabel}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .pr-sec { background: var(--color-canvas); padding-block: var(--space-section); scroll-margin-top: 64px; }
+  .pr-sec.parchment { background: var(--color-canvas-parchment); }
+  .pr-sec.dark { background: var(--color-surface-tile-1); color: var(--color-on-dark); }
+  .pr-sec h2 { color: var(--color-ink); margin: 0 0 var(--space-lg); }
+  .pr-sec.dark h2 { color: var(--color-on-dark); }
+
+  .pr-prose { color: var(--color-ink-muted-80); max-width: 68ch; }
+  .pr-prose p { margin: 0 0 var(--space-sm); }
+  .pr-prose p:last-child { margin-bottom: 0; }
+  .pr-prose strong { color: var(--color-ink); font-weight: 600; }
+  .pr-sec.dark .pr-prose { color: var(--color-body-muted); }
+  .pr-sec.dark .pr-prose strong { color: var(--color-on-dark); }
+
+  .pr-vat { color: var(--color-ink); margin: 0 0 var(--space-md); }
+  .pr-fee { color: var(--color-ink); margin: 0 0 var(--space-md); }
+  .pr-after-table { margin-top: var(--space-lg); }
+
+  /* 가격표 — 데스크톱(1024px+) 표 / 그 미만 행별 카드 (5칸 표는 태블릿 폭에서 항목명이 잘게 줄바꿈된다) */
+  .pr-table { width: 100%; border-collapse: collapse; background: var(--color-canvas); border: 1px solid var(--color-hairline); border-radius: var(--rounded-md); }
+  .pr-table thead { display: none; }
+  .pr-table tr { display: block; padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--color-hairline); }
+  .pr-table tbody tr:first-child { border-top: none; }
+  .pr-table td, .pr-table tbody th { display: grid; grid-template-columns: 5.5em 1fr; gap: 12px; padding: 3px 0; text-align: left; font-size: 15px; font-weight: 400; line-height: 1.47; color: var(--color-ink-muted-80); }
+  .pr-table td::before, .pr-table tbody th::before { content: attr(data-label); color: var(--color-ink-muted-48); font-size: 14px; font-weight: 400; }
+  .pr-table .c-item { color: var(--color-ink); font-weight: 600; font-size: 17px; }
+  .pr-table .c-price { color: var(--color-ink); font-weight: 600; }
+  .pr-table tr.is-quote { display: none; }
+
+  @media (min-width: 1024px) {
+    .pr-table { border: none; border-radius: 0; background: transparent; }
+    .pr-table thead { display: table-header-group; }
+    .pr-table tr, .pr-table tr.is-quote { display: table-row; padding: 0; border: none; }
+    .pr-table tr.quote-summary { display: none; }
+    /* 구분선은 셀에 건다 — tr 테두리는 브라우저에 따라 일부 행에서 그려지지 않는다 */
+    .pr-table tbody th, .pr-table tbody td { border-top: 1px solid var(--color-hairline); }
+    .pr-table tbody tr.group-start > * { border-top-color: var(--color-ink-muted-48); }
+    .pr-table thead th { border-bottom: 1px solid var(--color-ink-muted-48); }
+    .pr-table thead th, .pr-table tbody th, .pr-table td { display: table-cell; padding: 14px 20px 14px 0; vertical-align: top; text-align: left; font-size: 15px; }
+    .pr-table .c-item { white-space: nowrap; }
+    .pr-table .c-basis { min-width: 9em; }
+    .pr-table td::before, .pr-table tbody th::before { content: none; }
+    .pr-table thead th { font-size: 14px; font-weight: 600; color: var(--color-ink-muted-48); padding-block: 10px; }
+    .pr-table .c-item { font-size: 15px; }
+    .pr-table .c-group { color: var(--color-ink-muted-48); white-space: nowrap; }
+    .pr-table tr:not(.group-start) .c-group { color: transparent; } /* 같은 구분 반복은 시각적으로만 숨김(읽기 보조기기·복사 시 유지) */
+    .pr-table .c-price { white-space: nowrap; }
+  }
+
+  .pr-h3 { color: var(--color-ink); font-size: 19px; margin: var(--space-xl) 0 var(--space-sm); }
+  .pr-list { color: var(--color-ink-muted-80); margin: 0; padding-left: 1.2em; }
+  .pr-list li { margin-bottom: 4px; }
+
+  .pr-notes { list-style: none; margin: 0; padding: 0; max-width: 80ch; }
+  .pr-notes li { color: var(--color-ink-muted-80); padding: var(--space-md) 0; border-top: 1px solid var(--color-hairline); }
+  .pr-notes li:first-child { border-top: none; padding-top: 0; }
+  .pr-notes strong { color: var(--color-ink); font-weight: 600; }
+
+  .pr-cta { background: var(--color-surface-tile-1); color: var(--color-on-dark); padding-block: var(--space-section); text-align: center; }
+  .pr-cta h2 { color: var(--color-on-dark); margin: 0 0 var(--space-md); }
+  .pr-cta-lead { color: var(--color-body-muted); margin: 0 auto var(--space-md); max-width: 60ch; }
+  .pr-cta-list { list-style: none; margin: 0 0 var(--space-lg); padding: 0; color: var(--color-body-muted); }
+  .pr-cta-list li { margin-bottom: 4px; }
+  .pr-cta-list a { color: var(--color-primary-on-dark); }
+  .pr-cta-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .pr-cta :global(.btn-naver) { color: var(--color-on-dark); border-color: var(--color-on-dark); }
+</style>

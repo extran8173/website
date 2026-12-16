@@ -31,6 +31,7 @@ function readCaseDates() {
 const STATIC_PAGE_SOURCES = {
   '': 'src/pages/index.astro',
   services: 'src/pages/services.astro',
+  pricing: 'src/pages/pricing.astro',
   equipment: 'src/pages/equipment.astro',
   location: 'src/pages/location.astro',
   cases: 'src/pages/cases/[...page].astro',

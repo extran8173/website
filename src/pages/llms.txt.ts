@@ -15,9 +15,11 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { business } from '../data/business.ts';
 
-// 정적 페이지 6종의 제목·설명 — 각 페이지 frontmatter 의 export 를 그대로 가져온다.
+// 정적 페이지 7종의 제목·설명 — 각 페이지 frontmatter 의 export 를 그대로 가져온다.
 import { title as homeTitle, description as homeDesc } from './index.astro';
 import { title as servicesTitle, description as servicesDesc } from './services.astro';
+import { title as pricingTitle, description as pricingDesc } from './pricing.astro';
+import { vatNotice, priceRows, fluids, diagnosisFee } from '../data/pricing.ts';
 import { title as casesTitle, description as casesDesc } from './cases/[...page].astro';
 import { title as equipmentTitle, description as equipmentDesc } from './equipment.astro';
 import { title as aboutTitle, description as aboutDesc } from './dongtan-import-car-specialty-motor-repair-introduction.astro';
@@ -63,6 +65,7 @@ export const GET: APIRoute = async ({ site }) => {
   const pages: { title: string; path: string; description: string }[] = [
     { title: homeTitle, path: '/', description: homeDesc },
     { title: servicesTitle, path: '/services/', description: servicesDesc },
+    { title: pricingTitle, path: '/pricing/', description: pricingDesc },
     { title: casesTitle, path: '/cases/', description: casesDesc },
     { title: equipmentTitle, path: '/equipment/', description: equipmentDesc },
     { title: aboutTitle, path: '/dongtan-import-car-specialty-motor-repair-introduction/', description: aboutDesc },
@@ -94,12 +97,24 @@ export const GET: APIRoute = async ({ site }) => {
     `- 대표 경력: ${business.careerYears}년 이상`,
     `- 인증: ${business.certifications.join(' · ')}`,
     `- 수리 후 보증(A/S): 차량 제작사 부품 기준과 동일 (${business.warranty.period} / ${business.warranty.distance})`,
-    '- 가격: 작업 전 견적 안내',
+    `- 가격: 작업 전 견적 안내 — 주요 소모품 비용은 [정비 비용 안내](${abs('/pricing/')}) 참조 (부가세 별도)`,
     '- 예약: 전화 또는 네이버 예약',
     '',
     '## 주요 페이지',
     '',
     ...pages.map((p) => `- [${oneLine(p.title)}](${abs(p.path)}): ${oneLine(p.description)}`),
+    '',
+    // 정비 비용 — 금액이 정해진 항목만 싣는다('차종별 견적' 항목은 한 줄로 묶음). 값은 data/pricing.ts 에서 import.
+    '## 정비 비용 (주요 금액)',
+    '',
+    `${vatNotice} 금액은 '기준' 칸의 차종·용량 기준이며, 다른 차종은 차종별로 견적을 안내합니다.`,
+    '',
+    ...priceRows
+      .filter((r) => r.price !== '차종별 견적')
+      .map((r) => `- ${r.item}${r.basis === '—' ? '' : ` (${r.basis})`}: ${r.price} — 포함: ${r.includes}`),
+    `- 차종별 견적: ${priceRows.filter((r) => r.price === '차종별 견적').map((r) => r.item).join(' · ')}`,
+    `- ${diagnosisFee}`,
+    `- 사용 오일·액: ${fluids.join(' / ')}`,
     '',
     '## 대표 정비사례',
     '',
