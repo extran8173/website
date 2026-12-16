@@ -3,6 +3,7 @@
 // 드롭인 규칙: src/assets/site/{슬롯ID}.{확장자} 파일을 넣으면 자동 전환된다. (README 참조)
 // 기준: 사업장·작업 사진 AI 생성/스톡 금지(CLAUDE.md) → 확보 전까지 빈 슬롯 유지.
 import { Image } from 'astro:assets';
+import { findSlotImage, slotImageSizes, slotImageWidths, slotStem } from '../utils/slotImage.ts';
 
 interface Props {
   id: string; // IMG-0xx / VID-0xx (= 파일명)
@@ -12,22 +13,22 @@ interface Props {
   tone?: 'light' | 'dark';
   kind?: 'image' | 'video'; // 영상 자리 표기용
   cover?: boolean; // 부모를 꽉 채우는 배경(풀블리드 히어로 등)
+  /**
+   * 첫 화면(LCP) 사진만 true — loading="eager" + fetchpriority="high".
+   * 페이지 <head> 에 같은 srcset 의 preload 도 함께 넣는다(index.astro 참조). 나머지 사진은 lazy 그대로.
+   */
+  priority?: boolean;
 }
-const { id, label, alt, ratio = '16 / 9', tone = 'light', kind = 'image', cover = false } = Astro.props;
+const { id, label, alt, ratio = '16 / 9', tone = 'light', kind = 'image', cover = false, priority = false } = Astro.props;
 
-// 실제 자산 자동 탐지 (빌드 타임). 파일이 없으면 빈 객체 → 자리표시로 폴백.
-const imageAssets = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/site/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
-  { eager: true },
-);
+// 실제 자산 자동 탐지 (빌드 타임). 파일이 없으면 자리표시로 폴백. 이미지 탐지는 utils/slotImage.ts.
 const videoAssets = import.meta.glob<string>(
   '/src/assets/site/*.{mp4,webm,MP4,WEBM}',
   { eager: true, query: '?url', import: 'default' },
 );
 
-const stem = (p: string) => (p.split('/').pop() ?? '').replace(/\.[^.]+$/, '');
-const imageEntry = Object.entries(imageAssets).find(([p]) => stem(p) === id)?.[1];
-const videoUrl = Object.entries(videoAssets).find(([p]) => stem(p) === id)?.[1];
+const imageEntry = findSlotImage(id);
+const videoUrl = Object.entries(videoAssets).find(([p]) => slotStem(p) === id)?.[1];
 
 const hasVideo = kind === 'video' && !!videoUrl;
 const hasImage = !hasVideo && !!imageEntry;
@@ -50,10 +51,12 @@ const note = kind === 'video' ? '영상 위치 · 실제 클립으로 교체 예
   <Image
     class:list={['img-media', { cover }]}
     style={cover ? undefined : `aspect-ratio:${ratio}`}
-    src={imageEntry!.default}
+    src={imageEntry!}
     alt={altText}
-    widths={cover ? [768, 1280, 1920] : [480, 800, 1200]}
-    sizes={cover ? '100vw' : '(min-width: 835px) 50vw, 100vw'}
+    widths={slotImageWidths(cover)}
+    sizes={slotImageSizes(cover)}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
   />
 ) : (
   <div

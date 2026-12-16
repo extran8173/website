@@ -132,6 +132,9 @@ const jsonLd = graph(nodes);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
 
+    <!-- Pretendard 다이내믹 서브셋 — 글자 조각별 @font-face (tokens.css 주석 참조) -->
+    <link rel="stylesheet" href="/fonts/pretendard/pretendard-1.3.9-subset.css" />
+
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
     {ogType === 'article' && publishedTime && (

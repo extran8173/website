@@ -1,0 +1,56 @@
+---
+// 유튜브 가벼운 임베드 — 처음엔 썸네일 + 재생 버튼만 보여주고, 누르면 그때 iframe 을 넣는다.
+// iframe 2개가 페이지 로드 때 유튜브 플레이어(수백 KB 스크립트)를 미리 받던 문제를 없앤다 (2026-12-16).
+// iframe 은 youtube-nocookie 그대로 — 쿠키 없는 도메인 유지. 썸네일(i.ytimg.com)은 쿠키를 쓰지 않는다.
+// 크기·모서리는 감싸는 요소(.intro-video 등)가 정한다 — 이 컴포넌트는 그 안을 꽉 채운다.
+interface Props {
+  id: string; // 유튜브 영상 ID
+  title: string; // iframe title + 재생 버튼 접근성 이름
+}
+const { id, title } = Astro.props;
+// hqdefault(480×360)는 모든 영상에 항상 있다. 4:3 위아래 검은 띠는 16:9 박스의 cover 크롭으로 잘려 나간다.
+const thumb = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+---
+
+<div class="yt-lite" data-yt-id={id} data-yt-title={title}>
+  <img class="yt-lite-thumb" src={thumb} alt="" width="480" height="360" loading="lazy" decoding="async" />
+  <button type="button" class="yt-lite-play" aria-label={`영상 재생: ${title}`}>
+    <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true">
+      <path class="yt-lite-play-bg" d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 12.9.1 24 .1 24s0 11.1 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35.1 67.9 24 67.9 24s0-11.1-1.4-16.3z" />
+      <path d="M45 24 27 14v20z" fill="#fff" />
+    </svg>
+  </button>
+</div>
+
+<script>
+  // 누르는 순간 iframe 으로 바꾼다 — autoplay=1 로 한 번 누르면 바로 재생된다.
+  document.querySelectorAll<HTMLElement>('.yt-lite').forEach((box) => {
+    box.querySelector('button')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${box.dataset.ytId}?autoplay=1`;
+      iframe.title = box.dataset.ytTitle ?? '';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      box.replaceChildren(iframe);
+      iframe.focus();
+    });
+  });
+</script>
+
+<style>
+  .yt-lite { position: relative; width: 100%; height: 100%; background: #000; }
+  .yt-lite-thumb { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .yt-lite-play {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 100%;
+    padding: 0; border: 0; background: transparent; cursor: pointer;
+  }
+  /* 단일 블루 액센트 규칙 — 유튜브 빨강은 쓰지 않고, 호버 시 진하게만 */
+  .yt-lite-play-bg { fill: #212121; fill-opacity: 0.8; transition: fill-opacity 0.12s ease; }
+  .yt-lite-play:hover .yt-lite-play-bg,
+  .yt-lite-play:focus-visible .yt-lite-play-bg { fill-opacity: 1; }
+  .yt-lite-play:focus-visible { outline: 2px solid var(--color-primary-focus); outline-offset: -4px; }
+  /* 클릭 뒤 JS 로 넣는 iframe — 스코프 속성이 없어 :global 로 잡는다 */
+  .yt-lite :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
+</style>
