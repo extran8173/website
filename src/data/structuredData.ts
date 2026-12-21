@@ -12,6 +12,7 @@
  * 4. aggregateRating·review 는 어떤 페이지에도 넣지 않는다 (실제 수집 절차가 없는 값).
  */
 import { business } from './business.ts';
+import { everyDtc } from './everydtc.ts';
 
 /** 사이트 전역 @id — 이 두 값 외의 사업체·사이트 식별자를 만들지 말 것. */
 export const businessId = (site: URL) => new URL('/#business', site).href;
@@ -87,6 +88,21 @@ export function webSiteNode(site: URL): Node {
     url: new URL('/', site).href,
     name: business.name,
     inLanguage: 'ko-KR',
+    publisher: businessRef(site),
+  };
+}
+
+/**
+ * 같은 사업체가 운영하는 다른 사이트 — Every DTC(고장코드 사전). **메인 페이지 전용.** (2026-12-21 추가)
+ * 위 「#business·#website 외 식별자 금지」 원칙의 예외: 이 @id 는 모터리페어 것이 아니라
+ * Every DTC 사이트가 스스로 쓰는 WebSite @id 를 그대로 가리킨다. publisher 로 #business 에 연결한다.
+ */
+export function everyDtcSiteNode(site: URL): Node {
+  return {
+    '@type': 'WebSite',
+    '@id': everyDtc.websiteId,
+    name: everyDtc.name,
+    url: everyDtc.url,
     publisher: businessRef(site),
   };
 }

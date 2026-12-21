@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import fs from 'node:fs';
 import path from 'node:path';
 import inlineFontCss from './scripts/inline-font-css.mjs';
+import remarkDtcLinks from './scripts/remark-dtc-links.mjs';
 
 // ── 사이트맵 lastmod ────────────────────────────────────
 // 주 1회 새 글이 올라가므로 크롤러가 신규·수정 페이지를 먼저 보게 한다.
@@ -71,7 +72,8 @@ export default defineConfig({
   integrations: [
     // 빌드 후 Pretendard @font-face 를 페이지별로 인라인 — 렌더링 차단 CSS 제거 (scripts/inline-font-css.mjs)
     inlineFontCss(),
-    mdx(),
+    // 정비 사례 본문의 표준 고장코드 → Every DTC 코드 페이지 링크 (scripts/remark-dtc-links.mjs)
+    mdx({ remarkPlugins: [remarkDtcLinks] }),
     sitemap({
       serialize(item) {
         // ⚠️ undefined 를 돌려주면 URL 자체가 사이트맵에서 빠진다. lastmod 만 생략할 때는 item 을 그대로 돌려준다.

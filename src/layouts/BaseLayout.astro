@@ -7,6 +7,7 @@ import { business } from '../data/business.ts';
 import {
   autoRepairNode,
   webSiteNode,
+  everyDtcSiteNode,
   webPageNode,
   breadcrumbNode,
   graph,
@@ -117,6 +118,7 @@ const nodes: Record<string, unknown>[] = [
           logo: absolute(logoAsset.src),
         }),
         webSiteNode(site),
+        everyDtcSiteNode(site), // 같은 사업체가 운영하는 Every DTC (publisher = #business)
       ]
     : []),
   webPageNode(site, { canonical, title, description }),

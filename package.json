@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/case-links.mjs && astro build",
+    "case-links": "node scripts/case-links.mjs",
     "preview": "astro preview",
     "check": "astro check"
   },
