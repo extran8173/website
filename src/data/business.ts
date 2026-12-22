@@ -68,7 +68,7 @@ export const business = {
   // ── 예약·채널 ─────────────────────────────────────────
   booking: {
     // 네이버 플레이스(예약 기능 연동) — CTA "네이버로 예약하기" 목적지
-    naverUrl: 'https://m.place.naver.com/place/1323147007/booking', // 예약 페이지 직행(2026-12-21 예약 일원화). 길찾기는 maps.naverPlace 사용
+    naverUrl: 'https://m.place.naver.com/place/1323147007/booking', // 예약 페이지 직행. 길찾기는 maps.naverPlace 사용
     naverBlogUrl: 'https://blog.naver.com/extran',
   },
 
@@ -136,8 +136,11 @@ export const navItems = [
 
 // ── 주 전환 CTA (문구 확정본 — 01 §3 / DESIGN-motorrepair §4) ──
 export const cta = {
-  callLabel: '전화로 증상 상담하기',
+  // 2026-12-22 대표 확정: 예약은 1순위 전화, 2순위 네이버 예약. 버튼도 이 순서로 둔다.
+  callLabel: '전화로 예약·상담하기',
   callHref: `tel:${business.phone.tel}`,
   naverLabel: '네이버로 예약하기',
   naverHref: business.booking.naverUrl,
+  // 전화 예약 옆에 붙이는 네이버 예약 안내 (문구를 여러 곳에 따로 적지 않는다)
+  naverFallback: '통화가 어렵거나 영업시간이 아니면 네이버로 예약해 주세요.',
 } as const;

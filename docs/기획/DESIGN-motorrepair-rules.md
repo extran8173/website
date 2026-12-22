@@ -51,7 +51,7 @@
 **`cta-call`** — 전화 상담 버튼 (주 전환 ①)
 - `button-primary` 규격 그대로(Action Blue 필 pill) + 좌측 전화 아이콘. `href="tel:01032037607"`.
 - 히어로에서는 `button-store-hero` 규격(18px/300, 14×28px 패딩)으로 확대 사용.
-- 문구: "전화로 증상 상담하기"
+- 문구: "전화로 예약·상담하기"
 
 **`cta-naver`** — 네이버 예약 버튼 (주 전환 ②)
 - `button-secondary-pill`(고스트 필) 규격. **네이버 그린을 쓰지 않는다** — 단일 액센트 원칙(Action Blue 유일)을 지킨다. 새 창 열림.

@@ -1,7 +1,7 @@
 ---
 // 사이트맵 lastmod — 이 페이지 내용을 고칠 때 함께 갱신한다.
 // CI 는 shallow clone 이라 git 이력으로 파일별 수정일을 알 수 없어 값을 직접 적는다.
-export const LASTMOD = '2026-08-16';
+export const LASTMOD = '2026-12-22';
 // 오시는 길 · 문의/예약 — 확정본: docs/기획/page_location.md + page_contact.md 통합.
 // 2026-07: 문의 페이지를 이 페이지로 통합(메뉴에서 문의 제거). 폼 백엔드 없음 — 전화·네이버 예약.
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -15,13 +15,13 @@ import { faqNode } from '../data/structuredData.ts';
 
 export const title = '오시는 길 · 문의 예약 | 동탄 모터리페어';
 export const description =
-  '경기 화성시 효행로1156번길 9. 동탄·화성·오산·평택에서 가까운 수입차 정비소. 예약은 네이버 예약, 전화 010-3203-7607은 상담용. 월–금 08:30–18:30, 토 08:30–15:00. 대차 2대 운용.';
+  '경기 화성시 효행로1156번길 9. 동탄·화성·오산·평택에서 가까운 수입차 정비소. 예약은 전화 010-3203-7607 또는 네이버 예약. 월–금 08:30–18:30, 토 08:30–15:00. 대차 2대 운용.';
 
 // 지역 목록·소요시간의 단일 소스는 business.accessRegions (B계열). 여기서 문자열을 만들지 않는다.
 
 // 첫 방문 3단계 (문의 §2). ⚠️ 1단계 "준비물 없음"은 사장님 확인값
 const steps = [
-  { n: '1', h: '연락', sub: '증상과 차종 안내', body: '네이버 예약으로 원하시는 시간을 신청해 주세요. 증상·비용 상담은 전화로 하실 수 있습니다. 차량등록증 등 따로 준비하실 것은 없습니다.' },
+  { n: '1', h: '연락', sub: '증상과 차종 안내', body: `전화로 증상과 차종을 알려 주시고 예약해 주세요. ${cta.naverFallback} 차량등록증 등 따로 준비하실 것은 없습니다.` },
   { n: '2', h: '입고 · 진단', sub: '전용 진단기로 확인', body: '예약 시간에 오시면 전용 진단기로 원인부터 확인합니다. 대기실에서 기다리시거나, 대차가 필요하시면 미리 말씀해 주세요.' },
   { n: '3', h: '견적 · 작업', sub: '확인 후 안내', body: '확인된 원인과 견적을 안내해 드리고, 승인해 주시면 작업을 시작합니다.' },
 ];
@@ -30,7 +30,7 @@ const steps = [
 const faqs = [
   { q: '사설 정비소에서 수리하면 제조사 보증이 깨지나요?', a: '보증 기간 중인 차량은 입고 시 미리 알려주세요. 보증 수리 대상 항목은 공식 서비스센터 이용이 유리할 수 있어 사전에 안내해 드립니다. 모터리페어에서 교환한 부품은 차량 제작사 기준과 동일하게 1년 / 2만km A/S를 적용합니다.' },
   { q: '당일 정비도 가능한가요?', a: '엔진오일 등 오일류와 소모품 교환 같은 메인터넌스 정비는 당일 가능합니다. 진단이 필요한 증상이나 엔진·미션 중정비는 전화로 증상을 말씀해 주시면 소요 일정을 미리 안내해 드립니다.' },
-  { q: '수리하는 동안 차가 없으면 어떻게 하나요?', a: '모터리페어는 대차 2대를 운용하고 있습니다. 네이버 예약 요청사항에 적어 주시면 일정에 맞춰 준비해 드립니다.' },
+  { q: '수리하는 동안 차가 없으면 어떻게 하나요?', a: '모터리페어는 대차 2대를 운용하고 있습니다. 전화나 네이버 예약 요청사항으로 알려 주시면 일정에 맞춰 준비해 드립니다.' },
   { q: '어떤 브랜드를 정비하나요?', a: 'BMW·벤츠·아우디·폭스바겐·미니·포르쉐를 주로 정비하며, 재규어·랜드로버·마세라티 등 유럽 수입차 전반도 정비합니다. 브랜드별 전용 진단기(ISTA+ · Xentry · ODIS · VCDS · PIWIS)를 갖추고 있습니다.' },
   { q: '견적은 미리 알 수 있나요?', a: '네. 진단으로 원인을 확인한 뒤 작업 전에 견적을 안내하고, 승인해 주신 뒤에 작업을 시작합니다. 교환이 필요한 부위도 함께 알려드립니다.' },
   { q: '공식 서비스센터와 무엇이 다른가요?', a: '같은 스펙의 진단기와 부품 기준으로 정비하되, 진단부터 작업까지 함께 진행하고 과정을 알려드립니다. 비용은 작업 전 견적으로 미리 확인하실 수 있습니다.' },
@@ -83,17 +83,17 @@ const canonical = new URL('/location/', Astro.site!).href;
   {/* [2] 전화·예약 + 핵심 정보 (문의 전환 블록 통합) */}
   <section class="loc-contact">
     <div class="container">
-      <h2 class="t-display-md">예약은 네이버 예약으로 받습니다</h2>
+      <h2 class="t-display-md">예약은 전화로 해 주세요</h2>
       <p class="loc-contact-sub t-body">증상만 말씀해 주시면 진단 후 견적을 안내하고, 승인 후 작업합니다.</p>
 
       <div class="loc-actions">
         <div class="loc-action">
           <a href={cta.callHref} class="btn btn-call btn-hero">{cta.callLabel}</a>
-          <p class="loc-action-cap t-caption">{business.phone.display} · {hoursLine}<br />증상·비용 상담용 · 전화로는 예약을 받지 않습니다</p>
+          <p class="loc-action-cap t-caption">{business.phone.display} · {hoursLine}</p>
         </div>
         <div class="loc-action">
           <a href={cta.naverHref} target="_blank" rel="noopener noreferrer" class="btn btn-naver btn-hero">{cta.naverLabel}</a>
-          <p class="loc-action-cap t-caption">원하시는 시간을 신청하시면 확인 후 확정해 드립니다. 평균 10분 이내에 답변드립니다.</p>
+          <p class="loc-action-cap t-caption">{cta.naverFallback} 원하시는 시간을 신청하시면 확인 후 확정해 드립니다. 평균 10분 이내에 답변드립니다.</p>
         </div>
       </div>
 
@@ -161,7 +161,7 @@ const canonical = new URL('/location/', Astro.site!).href;
   </section>
 
   {/* [7] 최종 CTA */}
-  <CtaSection text="출발 전에 네이버 예약으로 시간을 잡아 주시면 준비하고 기다리겠습니다." caption="대차 2대 운용 — 필요하시면 네이버 예약 요청사항에 적어 주세요." />
+  <CtaSection text="출발 전에 전화 한 통이면 준비하고 기다리겠습니다." caption={`${cta.naverFallback} 대차 2대 운용 — 필요하시면 예약 시 말씀해 주세요.`} />
 </BaseLayout>
 
 <style>
