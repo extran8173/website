@@ -40,7 +40,7 @@ import { everyDtc } from '../data/everydtc.ts';
     <p>{business.certifications.join(' · ')} 취득 · {business.awards.join(' · ')}</p>
     <p>{business.warranty.text}</p>
     <p>{business.seoRegionText} — {business.brands.join(' · ')} · {business.brandsExtended.join(' · ')} 등 유럽 수입차 전반</p>
-    <p>운영 서비스: <a href={everyDtc.homeKo} class="footer-legal-link">Every DTC</a></p>
+    <p>운영 서비스: <a href={everyDtc.homeKo} target="_blank" rel="noopener" class="footer-legal-link">Every DTC<span class="sr-new-tab">(새 탭에서 열림)</span></a></p>
   </div>
 </footer>
 
@@ -70,6 +70,7 @@ import { everyDtc } from '../data/everydtc.ts';
   }
   /* 운영 서비스 링크 — 주변 법정 행과 같은 글자 크기·색 (광고처럼 보이지 않게 강조 없음) */
   .footer-legal-link { color: inherit; }
+  .sr-new-tab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   @media (min-width: 835px) {
     .footer-grid { grid-template-columns: 2fr 1fr 1fr; gap: 48px; }

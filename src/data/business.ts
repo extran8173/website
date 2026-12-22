@@ -12,6 +12,8 @@
 // 2026-08-09 정정: 구 좌표(37.2121627, 127.0515001)가 실제 위치보다 남서쪽 ~170m 어긋나 있었음
 const geo = { lat: 37.2136955, lng: 127.0522204 } as const;
 
+import { everyDtc } from './everydtc.ts';
+
 export const business = {
   // ── 상호 ──────────────────────────────────────────────
   name: '모터리페어',
@@ -133,6 +135,12 @@ export const navItems = [
   { label: '소개', href: '/dongtan-import-car-specialty-motor-repair-introduction/' },
   { label: '오시는 길', href: '/location/' },
 ] as const;
+
+// ── 헤더 메뉴(PC·휴대폰) = navItems + 「고장코드 검색」(「진단 장비」 다음, 새 탭) ──
+// 고장코드 사전 Every DTC 로 가는 외부 링크. 푸터·404 메뉴에는 넣지 않는다(푸터는 「운영 서비스」 줄이 있다). 2026-12-22 대표 결정
+export const headerNavItems: { label: string; href: string; external?: boolean }[] = navItems.flatMap((item) =>
+  item.href === '/equipment/' ? [item, { label: '고장코드 검색', href: everyDtc.homeKo, external: true }] : [item]
+);
 
 // ── 주 전환 CTA (문구 확정본 — 01 §3 / DESIGN-motorrepair §4) ──
 export const cta = {
