@@ -11,5 +11,5 @@ export const everyDtc = {
   /** Every DTC 쪽 영어(기본) WebSite @id 와 같은 값 (C:\everydtc src/layouts/Base.astro) */
   websiteId: 'https://ase.ai.kr/#website',
   /** 푸터 링크 — 한국어 첫 화면 */
-  homeKo: 'https://ase.ai.kr/ko/',
+  homeKo: 'https://ase.ai.kr/ko',
 } as const;

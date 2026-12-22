@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import inlineFontCss from './scripts/inline-font-css.mjs';
 import remarkDtcLinks from './scripts/remark-dtc-links.mjs';
+import pageHashes from './scripts/page-hashes.mjs';
 
 // ── 사이트맵 lastmod ────────────────────────────────────
 // 주 1회 새 글이 올라가므로 크롤러가 신규·수정 페이지를 먼저 보게 한다.
@@ -96,6 +97,8 @@ export default defineConfig({
         return item;
       },
     }),
+    // 새 글 알림(IndexNow)용 본문 지문 기록 — 사이트맵을 읽으므로 sitemap() 뒤에 둔다 (scripts/page-hashes.mjs)
+    pageHashes(),
   ],
   build: {
     format: 'directory', // 트레일링 슬래시 URL (/services/) — 기획서 URL 규칙과 일치

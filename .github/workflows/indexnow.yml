@@ -1,0 +1,23 @@
+# push 할 때 바뀐 주소를 IndexNow(api.indexnow.org — 빙·네이버 등 공용)로 알린다. 2026-12-23
+# 바뀐 주소 = seo/pages.json 에서 이번 push 전후로 지문이 달라졌거나 새로 생긴 주소.
+# (seo/pages.json 은 로컬 npm run build 때 scripts/page-hashes.mjs 가 갱신하고 함께 커밋한다)
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ['seo/pages.json']
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Cloudflare 배포가 끝날 때까지 기다리기
+        run: sleep 180
+      - name: 바뀐 주소 알리기
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: node scripts/indexnow.mjs "$BEFORE"
