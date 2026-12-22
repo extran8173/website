@@ -19,7 +19,7 @@ import { business } from '../data/business.ts';
 import { title as homeTitle, description as homeDesc } from './index.astro';
 import { title as servicesTitle, description as servicesDesc } from './services.astro';
 import { title as pricingTitle, description as pricingDesc } from './pricing.astro';
-import { vatNotice, priceRows, fluids, diagnosisFee } from '../data/pricing.ts';
+import { vatNotice, priceRows, engineOilNote, fluids, diagnosisFee } from '../data/pricing.ts';
 import { title as casesTitle, description as casesDesc } from './cases/[...page].astro';
 import { title as equipmentTitle, description as equipmentDesc } from './equipment.astro';
 import { title as aboutTitle, description as aboutDesc } from './dongtan-import-car-specialty-motor-repair-introduction.astro';
@@ -114,6 +114,7 @@ export const GET: APIRoute = async ({ site }) => {
     ...priceRows
       .filter((r) => r.price !== '차종별 견적')
       .map((r) => `- ${r.item}${r.basis === '—' ? '' : ` (${r.basis})`}: ${r.price} — 포함: ${r.includes}`),
+    `- ${engineOilNote}`,
     `- 차종별 견적: ${priceRows.filter((r) => r.price === '차종별 견적').map((r) => r.item).join(' · ')}`,
     `- ${diagnosisFee}`,
     `- 사용 오일·액: ${fluids.join(' / ')}`,
