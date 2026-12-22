@@ -3,7 +3,7 @@
 // 드롭인 규칙: src/assets/site/{슬롯ID}.{확장자} 파일을 넣으면 자동 전환된다. (README 참조)
 // 기준: 사업장·작업 사진 AI 생성/스톡 금지(CLAUDE.md) → 확보 전까지 빈 슬롯 유지.
 import { Image } from 'astro:assets';
-import { findSlotImage, slotImageSizes, slotImageWidths, slotStem } from '../utils/slotImage.ts';
+import { findSlotImage, heroAvif, slotImageSizes, slotImageWidths, slotStem } from '../utils/slotImage.ts';
 
 interface Props {
   id: string; // IMG-0xx / VID-0xx (= 파일명)
@@ -32,7 +32,18 @@ const videoUrl = Object.entries(videoAssets).find(([p]) => slotStem(p) === id)?.
 
 const hasVideo = kind === 'video' && !!videoUrl;
 const hasImage = !hasVideo && !!imageEntry;
+// 첫 화면 사진만 AVIF 를 먼저 준다(utils/slotImage.ts)
+const avif = hasImage && priority && cover ? await heroAvif(imageEntry!) : undefined;
 const altText = alt ?? label;
+const imageProps = {
+  style: cover ? undefined : `aspect-ratio:${ratio}`,
+  src: imageEntry!,
+  alt: altText,
+  widths: slotImageWidths(cover),
+  sizes: slotImageSizes(cover),
+  loading: priority ? 'eager' : 'lazy',
+  fetchpriority: priority ? 'high' : 'auto',
+} as const;
 const note = kind === 'video' ? '영상 위치 · 실제 클립으로 교체 예정' : '사진 위치 · 실제 컷으로 교체 예정';
 ---
 
@@ -48,16 +59,14 @@ const note = kind === 'video' ? '영상 위치 · 실제 클립으로 교체 예
     aria-label={altText || undefined}
   ></video>
 ) : hasImage ? (
-  <Image
-    class:list={['img-media', { cover }]}
-    style={cover ? undefined : `aspect-ratio:${ratio}`}
-    src={imageEntry!}
-    alt={altText}
-    widths={slotImageWidths(cover)}
-    sizes={slotImageSizes(cover)}
-    loading={priority ? 'eager' : 'lazy'}
-    fetchpriority={priority ? 'high' : 'auto'}
-  />
+  avif ? (
+    <picture>
+      <source type="image/avif" srcset={avif.srcSet.attribute} sizes={slotImageSizes(cover)} />
+      <Image class:list={['img-media', { cover }]} {...imageProps} />
+    </picture>
+  ) : (
+    <Image class:list={['img-media', { cover }]} {...imageProps} />
+  )
 ) : (
   <div
     class:list={['img-slot', tone, kind, { cover }]}

@@ -9,8 +9,7 @@ import RecentCases from '../components/RecentCases.astro';
 import CtaSection from '../components/CtaSection.astro';
 import ImageSlot from '../components/ImageSlot.astro';
 import YouTubeLite from '../components/YouTubeLite.astro';
-import { getImage } from 'astro:assets';
-import { findSlotImage, slotImageSizes, slotImageWidths } from '../utils/slotImage.ts';
+import { findSlotImage, heroAvif, slotImageSizes } from '../utils/slotImage.ts';
 import { business, cta } from '../data/business.ts';
 
 export const title = '동탄 수입차 전문 정비 | 모터리페어';
@@ -63,11 +62,11 @@ const faqs = [
   },
 ];
 
-// 첫 화면 사진(IMG-001) preload — ImageSlot 과 같은 폭·sizes 로 만들어야 같은 파일을 가리킨다(utils/slotImage.ts).
+// 첫 화면 사진(IMG-001) preload — ImageSlot 의 AVIF <source> 와 같은 함수(heroAvif)로 만들어야 같은 파일을 가리킨다(utils/slotImage.ts).
 // HTML 을 읽자마자 사진을 받기 시작해 LCP 를 앞당긴다.
 const heroAsset = findSlotImage('IMG-001');
 const heroPreload = heroAsset
-  ? await getImage({ src: heroAsset, widths: slotImageWidths(true), sizes: slotImageSizes(true) })
+  ? await heroAvif(heroAsset)
   : undefined;
 ---
 
@@ -77,6 +76,7 @@ const heroPreload = heroAsset
       slot="head"
       rel="preload"
       as="image"
+      type="image/avif"
       href={heroPreload.src}
       imagesrcset={heroPreload.srcSet.attribute}
       imagesizes={slotImageSizes(true)}
