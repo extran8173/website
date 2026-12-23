@@ -169,7 +169,7 @@ const faqLd = {
       {d.faq.map((f) => (<div><h3>{f.q}</h3><p>{f.a}</p></div>))}
     </section>
 
-    <p class="case-outro">바쁜 일정에도 찾아주셔서 고맙습니다. 언제나 안전운전입니다. 모터 리페어</p>
+    <p class="case-outro">바쁜 일정에도 찾아주셔서 고맙습니다. 언제나 안전운전입니다. 모터리페어</p>
   </article>
 </body>
 </html>
@@ -226,7 +226,7 @@ import img01 from "./images/01.webp";
 import img02 from "./images/02.webp";
 /* …발행 스킬이 사용된 이미지 수만큼 import 자동 생성… */
 
-안녕하세요? 동탄 수입차 전문정비 모터 리페어입니다. (…젬 웹사이트 세트 본문…)
+안녕하세요? 동탄 수입차 전문정비 모터리페어입니다. (…젬 웹사이트 세트 본문…)
 
 <Figure img={img01} alt="동탄 수입차 정비 벤츠 E400 전하체 처짐" caption="입고된 차량의 전하체가 내려앉은 상태를 먼저 확인하게 되죠." />
 

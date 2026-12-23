@@ -11,6 +11,7 @@ import ImageSlot from '../components/ImageSlot.astro';
 import YouTubeLite from '../components/YouTubeLite.astro';
 import { findSlotImage, heroAvif, slotImageSizes } from '../utils/slotImage.ts';
 import { business, cta } from '../data/business.ts';
+import { everyDtc } from '../data/everydtc.ts';
 
 export const title = '동탄 수입차 전문 정비 | 모터리페어';
 // 검색용 메타 디스크립션 — 키워드 밀도 우선 (기준: page_main.md §타이틀·메타)
@@ -31,11 +32,12 @@ const maintenanceGroups = [
 ];
 
 // 증상 진입 블록 (고장 진단)
+// more = 맞는 Every DTC 증상 페이지. 맞는 페이지가 없는 항목(에어컨·오일 교환)에는 넣지 않는다 (2026-12-23 대표 지시)
 const symptoms = [
-  { text: '경고등이 떴어요', link: '진단', href: '/services/#diagnosis' },
-  { text: '주행 중 소음이 나요', link: '브레이크·서스펜션', href: '/services/#brake-suspension' },
+  { text: '경고등이 떴어요', link: '진단', href: '/services/#diagnosis', more: 'engine-light' },
+  { text: '주행 중 소음이 나요', link: '브레이크·서스펜션', href: '/services/#brake-suspension', more: 'underbody-noise' },
   { text: '에어컨이 안 나와요', link: '냉·난방', href: '/services/#hvac' },
-  { text: '냉각수가 부족하다고 떠요', link: '냉·난방', href: '/services/#hvac' },
+  { text: '냉각수가 부족하다고 떠요', link: '냉·난방', href: '/services/#hvac', more: 'coolant-low' },
   { text: '오일 교환 시기가 됐어요', link: '소모품 교환', href: '/services/#maintenance' },
 ];
 
@@ -192,6 +194,15 @@ const heroPreload = heroAsset
               <span class="symptom-text t-body-strong">“{s.text}”</span>
               <span class="symptom-link t-caption">→ {s.link}</span>
             </a>
+            {s.more && (
+              <a
+                href={`${everyDtc.homeKo}/symptoms/${s.more}`}
+                target="_blank"
+                rel="noopener"
+                class="symptom-detail t-caption"
+                aria-label={`자세히 보기: ${s.text} (Every DTC, 새 탭)`}
+              >자세히 보기</a>
+            )}
           </li>
         ))}
       </ul>
@@ -236,7 +247,7 @@ const heroPreload = heroAsset
   <section class="reviews">
     <div class="container">
       <h2 class="t-display-md">차주분들이 남긴 말</h2>
-      <p class="reviews-rating t-body-strong">네이버 리뷰 15건 · 구글 평점 ★4.7</p>
+      <p class="reviews-rating t-body-strong">네이버 방문자 리뷰 130건 이상</p>
       <div class="reviews-grid">
         {reviews.map((r) => (
           <blockquote class="review-card">
@@ -356,6 +367,7 @@ const heroPreload = heroAsset
     list-style: none; margin: 0 0 var(--space-lg); padding: 0;
     display: grid; grid-template-columns: 1fr; gap: var(--space-sm);
   }
+  .symptom-grid li { position: relative; }
   .symptom-card {
     display: flex; flex-direction: column; gap: 6px;
     background: var(--color-canvas);
@@ -364,6 +376,11 @@ const heroPreload = heroAsset
   }
   .symptom-card:active { transform: scale(0.99); }
   .symptom-link { color: var(--color-primary); }
+  /* 카드 링크 안에 링크를 넣을 수 없어 카드 오른쪽 아래에 겹쳐 둔다. 안쪽 여백은 손가락으로 누를 넓이 */
+  .symptom-detail {
+    position: absolute; right: 0; bottom: 0; padding: 14px var(--space-lg) var(--space-lg);
+    color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px;
+  }
   .symptom-more { display: inline-block; color: var(--color-primary); }
 
   .equip-teaser { background: var(--color-surface-tile-1); color: var(--color-on-dark); padding-block: var(--space-section); }

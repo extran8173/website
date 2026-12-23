@@ -266,7 +266,7 @@ import Figure from '../../../components/Figure.astro';
 import img01 from './images/01.webp';
 import img02 from './images/02.webp';
 
-안녕하세요? 동탄 수입차 전문정비 모터 리페어입니다.
+안녕하세요? 동탄 수입차 전문정비 모터리페어입니다.
 
 <Figure img={img01} alt="…" caption="…" />
 

@@ -163,6 +163,14 @@ export function checkDraft(draft) {
       : row('fail', '차량번호·VIN', [...plates, ...vins].join(', '), '텍스트에서 제거해야 합니다')
   );
 
+  // ── 가게 이름 — 「모터리페어」로 붙여 쓴다 (2026-12-23 대표 지시, 작성지침 §5) ──
+  const spaced = (JSON.stringify([n, a]).match(/모터\s+리페어/g) ?? []).length;
+  out.push(
+    spaced === 0
+      ? row('pass', '가게 이름', '붙여 씀')
+      : row('fail', '가게 이름', `띄어 쓴 곳 ${spaced}곳`, '「모터리페어」로 붙여 써야 합니다')
+  );
+
   // ── 진단기 표기 — 2026-09-15 개정: 전 채널·전 필드에서 실명 금지 ──
   // 이전에는 Astro `diagnostic` 필드만 실명을 허용했다. 그 예외가 폐기되면서
   // 검사도 "본문만 경고"에서 "원고 전체를 FAIL"로 바뀌었다 (작성지침 §7).
