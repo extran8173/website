@@ -1,0 +1,73 @@
+{
+ "_note": "Every DTC 한국어 증상 페이지의 제목과 주소 끝부분 사본. scripts/case-links.mjs 가 C:\\everydtc 데이터로 새로 고친다. 직접 고치지 말 것.",
+ "pages": [
+  {
+   "slug": "engine-light",
+   "title": "엔진 경고등이 떴어요"
+  },
+  {
+   "slug": "bmw-engine-light",
+   "title": "BMW 엔진 경고등이 떴어요"
+  },
+  {
+   "slug": "benz-engine-light",
+   "title": "벤츠 엔진 경고등이 떴어요"
+  },
+  {
+   "slug": "porsche-engine-light",
+   "title": "포르쉐 엔진 경고등이 떴어요"
+  },
+  {
+   "slug": "coolant-low",
+   "title": "냉각수 부족 경고가 떠요"
+  },
+  {
+   "slug": "air-suspension",
+   "title": "차가 한쪽으로 주저앉았어요"
+  },
+  {
+   "slug": "brake-vibration",
+   "title": "브레이크 밟을 때 떨려요"
+  },
+  {
+   "slug": "highway-steering-shake",
+   "title": "고속에서 핸들이 떨려요"
+  },
+  {
+   "slug": "acceleration-vibration",
+   "title": "출발하거나 가속할 때 떨려요"
+  },
+  {
+   "slug": "idle-vibration",
+   "title": "신호 대기 중에 떨려요"
+  },
+  {
+   "slug": "no-fault-code",
+   "title": "이상한데 고장코드가 없대요"
+  },
+  {
+   "slug": "engine-overheating",
+   "title": "엔진 온도가 계속 올라가요"
+  },
+  {
+   "slug": "loss-of-power",
+   "title": "밟아도 예전만큼 안 나가요"
+  },
+  {
+   "slug": "no-start",
+   "title": "시동이 안 걸리거나 늦게 걸려요"
+  },
+  {
+   "slug": "battery-light",
+   "title": "배터리 경고등이 떴어요"
+  },
+  {
+   "slug": "underbody-noise",
+   "title": "하체에서 소리가 나요"
+  },
+  {
+   "slug": "dpf-light",
+   "title": "DPF 경고등이 떴어요"
+  }
+ ]
+}

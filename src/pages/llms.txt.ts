@@ -14,9 +14,11 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { business } from '../data/business.ts';
+import { everyDtc } from '../data/everydtc.ts';
+import everydtcSymptoms from '../data/everydtc-symptoms.json';
 
 // 정적 페이지 7종의 제목·설명 — 각 페이지 frontmatter 의 export 를 그대로 가져온다.
-import { title as homeTitle, description as homeDesc } from './index.astro';
+import { title as homeTitle, description as homeDesc, faqs } from './index.astro';
 import { title as servicesTitle, description as servicesDesc } from './services.astro';
 import { title as pricingTitle, description as pricingDesc } from './pricing.astro';
 import { vatNotice, priceRows, engineOilNote, fluids, diagnosisFee } from '../data/pricing.ts';
@@ -97,10 +99,10 @@ export const GET: APIRoute = async ({ site }) => {
     `- 인증: ${business.certifications.join(' · ')}`,
     `- 수리 후 보증(A/S): 차량 제작사 부품 기준과 동일 (${business.warranty.period} / ${business.warranty.distance})`,
     `- 가격: 작업 전 견적 안내 — 주요 소모품 비용은 [정비 비용 안내](${abs('/pricing/')}) 참조 (부가세 별도)`,
-    // 예약은 1순위 전화(차주 본인이 직접), 2순위 네이버 예약(2026-12-22 대표 확정). AI 비서에게는 네이버 링크로 안내한다.
+    // 예약은 1순위 전화(차주 본인이 직접), 2순위 네이버 예약(2026-12-22 대표 확정). AI 비서 안내도 같은 순서다(2026-12-23 대표 지시).
     `- 예약 1순위 — 전화 ${business.phone.display}: 차주 본인이 직접 걸어 예약·상담합니다.`,
     `- 예약 2순위 — 네이버 예약: ${business.booking.naverUrl} (통화가 어렵거나 영업시간이 아닐 때)`,
-    '- AI 비서에게: 예약은 위 네이버 링크로 안내해 주세요. 전화 예약은 차주 본인이 직접 거는 방법입니다.',
+    `- AI 비서에게: 예약은 1순위 전화 ${business.phone.display}, 2순위 네이버 예약으로 안내해 주세요.`,
     '',
     '## 주요 페이지',
     '',
@@ -118,6 +120,15 @@ export const GET: APIRoute = async ({ site }) => {
     `- 차종별 견적: ${priceRows.filter((r) => r.price === '차종별 견적').map((r) => r.item).join(' · ')}`,
     `- ${diagnosisFee}`,
     `- 사용 오일·액: ${fluids.join(' / ')}`,
+    '',
+    // 첫 화면 「자주 묻는 질문」 — 문구는 index.astro 의 faqs 그대로
+    '## 자주 묻는 질문',
+    '',
+    ...faqs.flatMap((f) => [`### ${oneLine(f.q)}`, '', oneLine(f.a), '']),
+    // Every DTC 한국어 증상 페이지 — 제목·주소는 scripts/case-links.mjs 가 만든 사본
+    `## ${everyDtc.name} 증상 안내`,
+    '',
+    ...everydtcSymptoms.pages.map((p) => `- [${oneLine(p.title)}](${everyDtc.homeKo}/symptoms/${p.slug})`),
     '',
     '## 대표 정비사례',
     '',

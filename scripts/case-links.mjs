@@ -1,6 +1,7 @@
 // 빌드 전 단계 — 고장코드 ↔ 정비 사례 연결표(case-links.json)를 만든다. `npm run build` 가 astro build 앞에서 실행한다.
 //
 // 1. C:\everydtc 가 있으면 표준 코드 목록 사본(src/data/everydtc-codes.json)을 새로 고친다.
+//    증상 페이지 제목·주소 사본(src/data/everydtc-symptoms.json)도 같은 방식으로 새로 고친다.
 //    없으면(Cloudflare 빌드 서버) 커밋된 사본을 그대로 쓴다.
 // 2. 정비 사례 글(src/content/cases/*/index.mdx)에서 Every DTC 에 있는 표준 코드를 찾아
 //    public/data/case-links.json 에 쓴다 → https://motorrepair.co.kr/data/case-links.json
@@ -15,6 +16,7 @@ import { SNAPSHOT, everydtcDir, readCodesFromEverydtc, readSnapshot, findCodes }
 const SITE = 'https://motorrepair.co.kr'; // astro.config.mjs 의 site 와 같은 값
 const CASES = 'src/content/cases';
 const OUT = 'public/data/case-links.json';
+const SYMPTOMS = 'src/data/everydtc-symptoms.json';
 
 const writeIfChanged = (file, text) => {
   if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text) return false;
@@ -34,6 +36,19 @@ if (fresh) {
   console.log(`[case-links] Every DTC 표준 코드 ${fresh.length}개${changed ? ' (사본 갱신)' : ''}`);
 } else {
   console.log(`[case-links] ${dir} 없음 — 커밋된 코드 목록 사본 사용`);
+}
+
+// 증상 페이지 제목·주소 사본 — llms.txt 가 쓴다. 원본은 Every DTC 의 src/data/symptoms.ts (2026-12-23)
+if (fresh) {
+  const src = fs.readFileSync(path.join(dir, 'src', 'data', 'symptoms.ts'), 'utf8');
+  const pages = [...src.matchAll(/^\s+slug: '([^']+)', h1: '([^']+)'/gm)].map(([, slug, title]) => ({ slug, title }));
+  const total = (src.match(/^\s+slug: ['"`]/gm) ?? []).length; // 원본에 있는 개수 — 일부만 읽히면 빌드를 멈춘다
+  if (pages.length === 0 || pages.length !== total) throw new Error(`[case-links] Every DTC 증상 페이지 ${total}개 중 ${pages.length}개만 읽었습니다`);
+  const changed = writeIfChanged(SYMPTOMS, JSON.stringify({
+    _note: 'Every DTC 한국어 증상 페이지의 제목과 주소 끝부분 사본. scripts/case-links.mjs 가 C:\\everydtc 데이터로 새로 고친다. 직접 고치지 말 것.',
+    pages,
+  }, null, 1) + '\n');
+  console.log(`[case-links] Every DTC 증상 페이지 ${pages.length}개${changed ? ' (사본 갱신)' : ''}`);
 }
 const known = readSnapshot();
 if (known.size === 0) throw new Error(`[case-links] 코드 목록이 비어 있습니다: ${SNAPSHOT}`);
