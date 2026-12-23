@@ -31,7 +31,7 @@ export const priceRows = [
 ] as const;
 
 /** 표 아래 안내 한 줄 — 페이지와 llms.txt 에 함께 나온다 (2026-12-22) */
-export const engineOilNote = 'BMW 520d·520i 엔진오일 교환 금액은 연식·엔진에 따라 달라질 수 있습니다.';
+export const engineOilNote = '엔진오일 교환 금액은 연식·엔진에 따라 달라질 수 있습니다.';
 
 export const fluids = [
   '기본 엔진오일: 독일 FUCHS TITAN',
