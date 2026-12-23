@@ -17,12 +17,13 @@ import { business } from '../data/business.ts';
 import { everyDtc } from '../data/everydtc.ts';
 import everydtcSymptoms from '../data/everydtc-symptoms.json';
 
-// 정적 페이지 7종의 제목·설명 — 각 페이지 frontmatter 의 export 를 그대로 가져온다.
+// 정적 페이지 8종의 제목·설명 — 각 페이지 frontmatter 의 export 를 그대로 가져온다.
 import { title as homeTitle, description as homeDesc, faqs } from './index.astro';
 import { title as servicesTitle, description as servicesDesc } from './services.astro';
 import { title as pricingTitle, description as pricingDesc } from './pricing.astro';
 import { vatNotice, priceRows, engineOilNote, fluids, diagnosisFee } from '../data/pricing.ts';
 import { title as casesTitle, description as casesDesc } from './cases/[...page].astro';
+import { title as b46Title, description as b46Desc } from './bmw-b46-b48-engine-common-problems.astro';
 import { title as equipmentTitle, description as equipmentDesc } from './equipment.astro';
 import { title as aboutTitle, description as aboutDesc } from './dongtan-import-car-specialty-motor-repair-introduction.astro';
 import { title as locationTitle, description as locationDesc } from './location.astro';
@@ -69,6 +70,7 @@ export const GET: APIRoute = async ({ site }) => {
     { title: servicesTitle, path: '/services/', description: servicesDesc },
     { title: pricingTitle, path: '/pricing/', description: pricingDesc },
     { title: casesTitle, path: '/cases/', description: casesDesc },
+    { title: b46Title, path: '/bmw-b46-b48-engine-common-problems/', description: b46Desc },
     { title: equipmentTitle, path: '/equipment/', description: equipmentDesc },
     { title: aboutTitle, path: '/dongtan-import-car-specialty-motor-repair-introduction/', description: aboutDesc },
     { title: locationTitle, path: '/location/', description: locationDesc },

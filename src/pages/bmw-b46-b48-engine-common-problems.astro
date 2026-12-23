@@ -1,0 +1,104 @@
+---
+// 사이트맵 lastmod — 이 페이지 내용을 고칠 때 함께 갱신한다.
+export const LASTMOD = '2026-12-23';
+// BMW B46·B48 엔진 정리 글 — 대표 확정 2026-12-23. 정비 사례(차 한 대 기준)가 아니라 별도 페이지다.
+// 본문: src/guides/bmw-b46-b48.md · 참고 자료: src/guides/bmw-b46-b48-sources.md
+// ⚠️ 오일 누유의 우리 사례는 대표 확인 전 — 있다고도 없다고도 쓰지 않는다.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Content } from '../guides/bmw-b46-b48.md';
+import { Content as Sources } from '../guides/bmw-b46-b48-sources.md';
+import { cta } from '../data/business.ts';
+import { faqNode } from '../data/structuredData.ts';
+
+export const title = 'BMW B46·B48 엔진 고질병 정리: 냉각수 누수, 오일 누유, 배기 바노스 | 모터리페어';
+export const description =
+  'BMW B46·B48 엔진에서 알려진 고장 네 가지를 증상, 계속 타도 되는지, 점검 순서로 정리했어요. 모터리페어가 직접 진단하고 고친 차와 다른 자료에서 온 내용을 나눠 적었어요.';
+
+const path = '/bmw-b46-b48-engine-common-problems/';
+const heading = 'BMW B46·B48 엔진 고질병: 냉각수 누수, 오일 누유부터 배기 바노스까지';
+const faqs = [
+  {
+    q: '내 차가 B46인지 B48인지 어떻게 알 수 있나요?',
+    a: '차대번호로 확인할 수 있어요. 모델 이름만으로는 정하기 어려워요. 같은 520i, 530i라도 연식과 판매한 나라에 따라 다를 수 있어요.',
+  },
+  {
+    q: '증상이 없어도 이 부품들을 미리 바꿔야 하나요?',
+    a: '이 글에 나온다는 이유만으로 미리 바꿀 필요는 없어요. 엔진오일을 바꿀 때 누수와 누유 흔적, 냉각수 양을 함께 확인하고, 이상이 보이면 그때 점검으로 정하면 돼요.',
+  },
+  {
+    q: '미국 BMW 안내에 나온 호스 교환 조치나 보증 연장을 한국에서도 받을 수 있나요?',
+    a: '이 글에 나온 안내는 미국 판매 차가 대상이에요. 한국 차에 같은 조치가 있는지는 확인하지 못했어요. 차대번호로 BMW 서비스센터나 자동차리콜센터에 확인하세요.',
+  },
+];
+const schema = [faqNode(new URL(path, Astro.site).href, faqs)];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  breadcrumbs={[{ name: '정비 사례', path: '/cases/' }, { name: 'BMW B46·B48 엔진 고질병', path }]}
+  schema={schema}
+>
+  <article class="guide container">
+    <p class="guide-back t-caption"><a href="/cases/">정비 사례 전체 보기</a></p>
+    <h1 class="t-display-lg">{heading}</h1>
+
+    <div class="guide-body">
+      <Content />
+    </div>
+
+    <section class="guide-faq">
+      <h2 class="t-display-md">자주 묻는 질문</h2>
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3 class="t-body-strong">{f.q}</h3>
+          <p class="t-body">{f.a}</p>
+        </div>
+      ))}
+    </section>
+
+    <section class="guide-cta">
+      <p class="t-tagline">비슷한 증상이신가요? 차종과 증상을 말씀해 주세요.</p>
+      <div class="guide-cta-buttons">
+        <a href={cta.callHref} class="btn btn-call">{cta.callLabel}</a>
+        <a href={cta.naverHref} target="_blank" rel="noopener noreferrer" class="btn btn-naver">{cta.naverLabel}</a>
+      </div>
+    </section>
+
+    <section class="guide-sources t-caption">
+      <h2 class="t-body-strong">참고한 자료</h2>
+      <Sources />
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .guide { max-width: var(--reading-max); padding-block: var(--space-xxl); }
+  .guide h1 { color: var(--color-ink); margin: 0; word-break: keep-all; }
+  .guide-back { margin: 0 0 12px; }
+  .guide-back a { display: inline-block; padding: 10px 0; }
+
+  /* 한글 장문 본문만 행간 1.6 (DESIGN-motorrepair §6) — 정비 사례 본문과 같은 값 */
+  .guide-body { margin-top: var(--space-lg); font-size: 17px; line-height: 1.6; letter-spacing: -0.01em; color: var(--color-body); }
+  .guide-body :global(p) { margin: 0 0 var(--space-md); }
+  .guide-body :global(h2) { color: var(--color-ink); font-size: 28px; font-weight: 600; line-height: 1.3; margin: var(--space-xxl) 0 var(--space-md); }
+  .guide-body :global(h3) { color: var(--color-ink); font-size: 19px; font-weight: 600; line-height: 1.4; margin: var(--space-lg) 0 var(--space-xs); }
+  .guide-body :global(ul), .guide-body :global(ol) { margin: 0 0 var(--space-md); padding-left: 1.4em; }
+  .guide-body :global(li) { margin-bottom: 6px; }
+
+  .guide-faq { margin-top: var(--space-section); }
+  .guide-faq h2 { color: var(--color-ink); margin: 0 0 var(--space-lg); }
+  .faq-item { padding: var(--space-md) 0; border-top: 1px solid var(--color-hairline); }
+  .faq-item h3 { margin: 0 0 6px; color: var(--color-ink); }
+  .faq-item p { margin: 0; color: var(--color-ink-muted-80); }
+
+  .guide-cta { margin-top: var(--space-section); padding: var(--space-xl); background: var(--color-canvas-parchment); border-radius: var(--rounded-lg); text-align: center; }
+  .guide-cta .t-tagline { color: var(--color-ink); margin: 0 0 var(--space-lg); }
+  .guide-cta-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+  .guide-sources { margin-top: var(--space-xxl); color: var(--color-ink-muted-80); }
+  .guide-sources h2 { color: var(--color-ink); margin: 0 0 var(--space-sm); }
+  .guide-sources :global(ul) { margin: 0 0 var(--space-md); padding-left: 1.4em; }
+  .guide-sources :global(li) { margin-bottom: 6px; }
+</style>

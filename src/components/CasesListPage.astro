@@ -39,7 +39,9 @@ const filters = [
 />
 
 <section class="cases-body container">
-  <p class="cases-intro t-body">{intro}</p>
+  <p class="cases-intro t-body">{intro}</p>{/* 정리 글 링크 — 전체·BMW 목록의 첫 페이지에만 (대표 지시 2026-12-23). 앞 태그에 붙여 쓴다: 떼면 링크 없는 목록에도 빈칸이 생겨 새 글 알림에 바뀐 쪽으로 잡힌다 */ page.currentPage === 1 && ['all', 'bmw'].includes(currentKey) && (
+    <a class="cases-guide t-caption" href="/bmw-b46-b48-engine-common-problems/">BMW B46·B48 엔진 고질병 정리 보기 →</a>
+  )}
 
   <nav class="cases-filter" aria-label="브랜드 필터">
     {filters.map((f) =>
@@ -71,6 +73,8 @@ const filters = [
 <style>
   .cases-body { padding-block: var(--space-section); }
   .cases-intro { color: var(--color-ink-muted-80); margin: 0 0 var(--space-lg); max-width: 62ch; }
+
+  .cases-guide { display: inline-block; padding: 12px 0; margin: calc(-1 * var(--space-sm)) 0 var(--space-sm); }
 
   .cases-filter {
     display: flex;
