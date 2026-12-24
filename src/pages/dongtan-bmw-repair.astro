@@ -1,0 +1,272 @@
+---
+// 사이트맵 lastmod — 이 페이지 내용을 고칠 때 함께 갱신한다.
+export const LASTMOD = '2026-12-24';
+// 동탄 BMW 정비 — 시험 페이지 1장 (대표 결정 2026-12-24, PM 039). 벤츠·포르쉐는 아직 만들지 않는다.
+// /cases/bmw/(BMW·MINI 사례 목록, 날짜순)와 역할이 다르다: 여기는 사례를 증상별로 묶고 비용·이용 안내를 함께 둔다.
+// ⚠️ 사례 설명은 각 사례 글에 적힌 사실만 쓴다. 차종·연식·주행거리는 사례 글에서 가져온다.
+// ⚠️ 금액은 src/data/pricing.ts 의 BMW 행만 가져온다. 여기에 금액을 적지 않는다.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaSection from '../components/CtaSection.astro';
+import { business, cta } from '../data/business.ts';
+import { everyDtc } from '../data/everydtc.ts';
+import everydtcSymptoms from '../data/everydtc-symptoms.json';
+import { vatNotice, priceRows, engineOilNote, diagnosisFee } from '../data/pricing.ts';
+import { faqNode, bmwServiceNode } from '../data/structuredData.ts';
+
+export const title = '동탄 BMW 정비: 증상별 정비 기록과 비용 | 모터리페어';
+export const description =
+  '모터리페어가 진단하고 고친 BMW를 엔진 경고등, 떨림, 과열, 하체 소리 같은 증상별로 모았어요. BMW 엔진오일·미션오일·브레이크 패드 비용(부가세 별도)과 부품 A/S, 대차 안내도 있어요. 동탄·화성·오산·평택 수입차 정비.';
+
+const path = '/dongtan-bmw-repair/';
+
+// 사례 묶음 — slug 는 사례 글 주소, more 는 Every DTC 증상 페이지 주소 끝부분
+const groups = [
+  {
+    h: '엔진 경고등이 떴어요',
+    lead: '경고등 모양은 같아도 원인은 차마다 달랐어요.',
+    more: ['bmw-engine-light'],
+    cases: [
+      { slug: 'bmw-330i-exhaust-vanos-rear-shock-absorber', text: '배기 바노스(캠축 각도를 조절하는 장치)가 제대로 움직이지 않았어요. 바노스와 센트럴 밸브를 바꾸고 타이밍 체인을 다시 맞췄어요.' },
+      { slug: 'bmw-x1-engine-light-nvld-purge-valve-repair', text: '연료 탱크에서 나오는 증기를 다루는 부품의 기밀이 나빠져 있었어요. 누설 진단 모듈(NVLD)과 필터, 환기밸브를 바꿨어요.' },
+      { slug: 'bmw-640d-엔진경고등', text: '흡기 매니폴드(공기를 실린더로 나눠 보내는 통로)가 새고 예열 플러그도 낡아 있었어요. 둘 다 바꾸고 제어기의 학습값을 초기화했어요.' },
+    ],
+  },
+  {
+    h: '차가 떨려요',
+    lead: '엔진 속에서 시작된 떨림도 있었고, 엔진을 받치는 고무가 눌려서 생긴 떨림도 있었어요.',
+    more: ['idle-vibration', 'acceleration-vibration'],
+    cases: [
+      { slug: 'bmw-g30-530i-b46-engine-misfire-valve-damage-diagnosis', text: '한 실린더의 압축이 낮아 내시경으로 들여다보니, 흡기 밸브 가장자리가 녹아 구멍이 나 있었어요. 이 글은 진단까지의 기록이에요.' },
+      { slug: 'bmw-x5-40d-vibration-nox-sensor-repair-guide', text: '엔진과 미션을 받치는 마운트의 고무가 눌려 진동이 차체로 전해졌어요. 마운트를 바꾸고, 요소수 경고등의 원인이던 NOx 센서도 바꿨어요.' },
+      { slug: 'dongtan-bmw-528i-brake-squeal-engine-vibration-repair', text: '눌린 엔진 마운트와 금이 간 리어 플렉시블 디스크(추진축을 잇는 고무 부품)를 바꿨어요. 브레이크를 밟을 때 나던 소리도 함께 고쳤어요.' },
+    ],
+  },
+  {
+    h: '힘이 없거나 엔진이 뜨거워져요',
+    lead: '엔진 온도가 계속 오르면 안전한 곳에 바로 세우고 시동을 끈 뒤 견인을 부르세요. 보닛은 열지 마세요.',
+    more: ['loss-of-power', 'engine-overheating', 'coolant-low'],
+    cases: [
+      { slug: 'dongtan-bmw-x1-turbo-dpf-repair', text: '가속 페달을 밟아도 차가 나가지 않았어요. 낡은 상부 터보차저를 바꾸고, 매연이 기준보다 많이 쌓인 DPF(매연 필터)는 떼어 내 쌓인 것을 없앤 뒤 다시 달았어요.' },
+      { slug: 'bmw-320d-engine-overheat-boost-pressure-drop', text: '과열과 엔진 경고등으로 견인돼 왔어요. 워터펌프 누수와 열교환기 고장에 흡기 쪽 누설이 겹쳐 있어, 관련 부품을 함께 바꿨어요.' },
+      { slug: '동탄-bmw-m550d-냉각팬-허브변형-라디에이터-누수', text: '냉각수 부족 경고가 뜬 차예요. 냉각팬 축이 틀어져 날개가 깨졌고, 그 조각이 라디에이터를 때려 냉각수가 샜어요. 라디에이터와 냉각팬을 바꿨어요.' },
+    ],
+  },
+  {
+    h: '시동이 꺼지거나 배터리 경고등이 떴어요',
+    lead: '두 대 모두 배터리가 아니라 전기를 만드는 쪽에 원인이 있었어요.',
+    more: ['battery-light', 'no-fault-code'],
+    cases: [
+      { slug: '2021-bmw-630d-xdrive-engine-stalling-48v-generator-replacement', text: '다른 정비소에서 벨트 세트, 댐퍼풀리, 배터리를 바꾼 뒤에도 달리다 시동이 꺼지던 차예요. 진단기를 연결하고 달리며 증상을 다시 확인한 뒤 48V 스타터 발전기를 바꿨어요.' },
+      { slug: 'bmw-520d-battery-warning-light-damper-pulley-brake-fluid', text: '댐퍼풀리(엔진의 회전을 벨트로 전하는 부품)가 깨져 발전기가 충전을 못 하고 있었어요. 풀리와 구동벨트, 텐션베어링을 바꿨어요.' },
+    ],
+  },
+  {
+    h: '차가 주저앉거나 하체에서 소리가 나요',
+    lead: '리프트에 올려 직접 보고 원인을 찾은 차들이에요.',
+    more: ['air-suspension', 'underbody-noise'],
+    cases: [
+      { slug: 'bmw-740ld-차고주저앉음', text: '앞쪽 에어 쇽업쇼바에서 공기가 새 차가 주저앉았고, 견인으로 왔어요. 앞쪽 좌우 쇽업쇼바를 새것으로 교환하고 차 높이를 다시 맞췄어요.' },
+      { slug: 'bmw-x3-front-lower-arm-noise-repair', text: '핸들을 돌릴 때 아래에서 뚝뚝 소리가 났어요. 닳은 프론트 로우암(앞바퀴를 잡아 주는 팔)을 좌우 모두 새것으로 교환했어요.' },
+    ],
+  },
+  {
+    h: '고장은 아니고, 교환할 때가 됐어요',
+    lead: '예약하고 오셔서 소모품을 바꾼 차들이에요.',
+    more: [],
+    cases: [
+      { slug: 'bmw-m135i-engine-oil-differential-coolant', text: '엔진오일, 리어 디퍼렌셜 오일, 냉각수, 배터리를 한 번에 바꿨어요. 새 배터리는 진단기로 차에 등록했어요.' },
+      { slug: '동탄-bmw-m135i-엔진오일-디퍼오일-교환', text: '보증과 BSI(BMW 소모품 관리 프로그램)가 남은 차예요. 센터 일정과 섞이지 않게 서비스 리셋은 빼고 엔진오일과 리어 디퍼렌셜 오일을 바꿨어요.' },
+      { slug: 'dongtan-bmw-m340i-differential-oil-replacement', text: '새 차 길들이기를 마치고 리어 디퍼렌셜 오일을 바꿨어요. 아래로 빼는 구멍이 없는 차라 주입구로 빨아내고 새 오일을 넣었어요.' },
+    ],
+  },
+];
+
+// 주소가 바뀌거나 글이 사라지면 빌드를 멈춘다 — 링크가 조용히 깨지는 것보다 낫다
+const bySlug = new Map((await getCollection('cases')).map((c) => [c.data.slug, c.data]));
+const caseOf = (slug: string) => {
+  const d = bySlug.get(slug);
+  if (!d) throw new Error(`[dongtan-bmw-repair] 없는 사례 글: "${slug}"`);
+  return d;
+};
+const symptomOf = (slug: string) => {
+  const p = everydtcSymptoms.pages.find((x) => x.slug === slug);
+  if (!p) throw new Error(`[dongtan-bmw-repair] 없는 증상 페이지: "${slug}"`);
+  return { title: p.title, href: `${everyDtc.homeKo}/symptoms/${slug}` };
+};
+
+const bmwPrices = priceRows.filter((r) => r.basis.startsWith('BMW'));
+
+// 답은 사이트에 이미 있는 말 그대로다 (첫 번째는 메인, 나머지는 오시는 길의 자주 묻는 질문)
+const faqs = [
+  { q: '엔진 경고등이 떴는데 계속 타도 되나요?', a: '노란불이 계속 켜져 있으면 되도록 빨리 점검을 받으세요. 깜빡이거나 빨간불이면 안전한 곳에 세우고 시동을 끈 뒤 견인을 부르세요. 힘이 빠지거나 떨리면 노란불이어도 세우고 전화로 물어봐 주세요.' },
+  { q: '사설 정비소에서 수리하면 제조사 보증이 깨지나요?', a: '보증 기간 중인 차량은 입고 시 미리 알려주세요. 보증 수리 대상 항목은 공식 서비스센터 이용이 유리할 수 있어 사전에 안내해 드립니다. 모터리페어에서 교환한 부품은 차량 제작사 기준과 동일하게 1년 / 2만km A/S를 적용합니다.' },
+  { q: '당일 정비도 가능한가요?', a: '엔진오일 등 오일류와 소모품 교환 같은 메인터넌스 정비는 당일 가능합니다. 진단이 필요한 증상이나 엔진·미션 중정비는 전화로 증상을 말씀해 주시면 소요 일정을 미리 안내해 드립니다.' },
+  { q: '견적은 미리 알 수 있나요?', a: '네. 진단으로 원인을 확인한 뒤 작업 전에 견적을 안내하고, 승인해 주신 뒤에 작업을 시작합니다. 교환이 필요한 부위도 함께 알려드립니다.' },
+];
+
+const canonical = new URL(path, Astro.site!).href;
+const schema = [bmwServiceNode(Astro.site!, { canonical, description }), faqNode(canonical, faqs)];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  breadcrumbs={[{ name: '서비스', path: '/services/' }, { name: '동탄 BMW 정비', path }]}
+  schema={schema}
+>
+  <PageHero
+    label="수입차 전문 정비소 모터리페어"
+    heading="동탄 BMW 정비"
+    sub="BMW의 고장 원인을 진단해 고치고, 때가 된 소모품을 바꾸는 곳이에요. 어떤 차를 어떻게 고쳤는지 기록으로 보여 드려요."
+    img="IMG-017-01"
+    imgAlt="BMW ISTA+ 진단 화면"
+  >
+    <div class="bmw-hero-cta" data-fab-hide>
+      <a href={cta.callHref} class="btn btn-call">{cta.callLabel}</a>
+      <a href={cta.naverHref} target="_blank" rel="noopener noreferrer" class="btn btn-naver">{cta.naverLabel}</a>
+    </div>
+  </PageHero>
+
+  {/* 1. 증상별 사례 */}
+  <section class="bmw-sec">
+    <div class="container">
+      <h2 class="t-display-md">우리가 진단하고 고친 BMW</h2>
+      <p class="bmw-intro t-body">비슷한 증상을 찾아보세요. 차 이름을 누르면 사진과 함께 적은 정비 기록이 열려요.</p>
+      <div class="bmw-groups">
+        {groups.map((g) => (
+          <section class="bmw-group">
+            <h3>{g.h}</h3>
+            <p class="bmw-lead t-body">{g.lead}</p>
+            <ul class="bmw-cases">
+              {g.cases.map((c) => {
+                const d = caseOf(c.slug);
+                return (
+                  <li>
+                    <a href={`/${c.slug}/`} class="t-body-strong">{d.car_model}{d.mileage_km != null && `, ${d.mileage_km.toLocaleString()}km`}</a>
+                    <p class="t-body">{c.text}</p>
+                  </li>
+                );
+              })}
+            </ul>
+            {g.more.length > 0 && (
+              <p class="bmw-more t-caption">
+                <span>증상 설명</span>
+                {g.more.map(symptomOf).map((s) => <a href={s.href} target="_blank" rel="noopener">{s.title}</a>)}
+              </p>
+            )}
+          </section>
+        ))}
+      </div>
+      <p class="bmw-note t-caption">「증상 설명」은 모터리페어가 운영하는 고장코드 사전 {everyDtc.name}에서 새 탭으로 열려요.</p>
+      <ul class="bmw-links t-body">
+        <li><a href="/cases/bmw/">BMW·MINI 정비 사례 전체 보기</a></li>
+        <li><a href="/bmw-b46-b48-engine-common-problems/">BMW B46·B48 엔진 고질병 정리 보기</a></li>
+      </ul>
+    </div>
+  </section>
+
+  {/* 2. 비용 — pricing.ts 의 BMW 행 */}
+  <section class="bmw-sec parchment">
+    <div class="container">
+      <h2 class="t-display-md">BMW 정비 비용</h2>
+      <p class="bmw-vat t-body-strong">{vatNotice}</p>
+      <ul class="bmw-prices">
+        {bmwPrices.map((r) => (
+          <li>
+            <p class="bp-item t-body-strong">{r.item} <span>{r.basis}</span></p>
+            <p class="bp-price t-body-strong">{r.price}</p>
+            <p class="bp-inc t-caption">{r.includes}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="bmw-price-notes t-body">
+        <p>{engineOilNote}</p>
+        <p>{diagnosisFee}</p>
+        <p>여기에 없는 차종과 작업은 차종별로 견적을 안내해 드립니다. <a href="/pricing/">정비 비용 전체 보기</a></p>
+      </div>
+    </div>
+  </section>
+
+  {/* 3. 이용 안내 — 문구는 서비스·정비 비용·오시는 길 페이지에 있는 말 */}
+  <section class="bmw-sec">
+    <div class="container">
+      <h2 class="t-display-md">맡기시기 전에</h2>
+      <dl class="bmw-info t-body">
+        <div><dt>진단 장비</dt><dd>BMW ISTA+로 차량 데이터를 직접 읽고, 필요하면 Picoscope(전기 신호 계측기)로 센서·배선 신호까지 확인해 원인을 짚습니다. <a href="/equipment/">진단 장비 보기</a></dd></div>
+        <div><dt>부품 A/S</dt><dd>교환한 부품은 차량 제작사 기준과 동일하게 {business.warranty.period} / {business.warranty.distance} 동안 A/S를 적용합니다.</dd></div>
+        <div><dt>대차</dt><dd>대차 2대를 운용하고 있습니다. 전화나 네이버 예약 요청사항으로 알려 주시면 준비해 드립니다.</dd></div>
+        <div><dt>영업시간</dt><dd>{business.hours.displayLines.join(' · ')}</dd></div>
+        <div><dt>오시는 길</dt><dd>{business.address.full}. 동탄 능동 스타벅스 뒤편, 동탄신도시 안에 있습니다. <a href="/location/">지도 보기</a></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  {/* 4. 자주 묻는 질문 */}
+  <section class="bmw-sec parchment">
+    <div class="container">
+      <h2 class="t-display-md">자주 묻는 질문</h2>
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3 class="t-body-strong">{f.q}</h3>
+          <p class="t-body">{f.a}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <CtaSection text="타시는 BMW의 모델과 증상을 말씀해 주세요." caption={cta.naverFallback} />
+</BaseLayout>
+
+<style>
+  :global(.page-hero-sub) { word-break: keep-all; }
+  .bmw-hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--space-lg); }
+  .bmw-hero-cta .btn-naver { color: var(--color-on-dark); border-color: var(--color-on-dark); }
+
+  .bmw-sec { background: var(--color-canvas); padding-block: var(--space-section); word-break: keep-all; overflow-wrap: anywhere; }
+  .bmw-sec.parchment { background: var(--color-canvas-parchment); }
+  .bmw-sec h2 { color: var(--color-ink); margin: 0 0 var(--space-md); }
+  .bmw-intro { color: var(--color-ink-muted-80); margin: 0 0 var(--space-xl); }
+
+  .bmw-groups { display: grid; grid-template-columns: 1fr; gap: var(--space-xxl); }
+  .bmw-group h3 { color: var(--color-ink); font-size: 21px; font-weight: 600; line-height: 1.4; margin: 0 0 var(--space-xs); }
+  .bmw-lead { color: var(--color-ink-muted-80); margin: 0 0 var(--space-md); }
+  .bmw-cases { list-style: none; margin: 0; padding: 0; }
+  .bmw-cases li { padding: var(--space-sm) 0; border-top: 1px solid var(--color-hairline); }
+  .bmw-cases a { display: inline-block; padding: 6px 0; }
+  .bmw-cases p { color: var(--color-ink-muted-80); margin: 0; }
+  .bmw-more { display: flex; flex-wrap: wrap; column-gap: 16px; margin: 0; padding-top: 4px; border-top: 1px solid var(--color-hairline); }
+  .bmw-more span { color: var(--color-ink-muted-80); padding: 10px 0; }
+  .bmw-more a { padding: 10px 0; }
+  .bmw-note { color: var(--color-ink-muted-80); margin: var(--space-xl) 0 var(--space-md); }
+  .bmw-links { list-style: none; margin: 0; padding: 0; }
+  .bmw-links a { display: inline-block; padding: 8px 0; }
+
+  .bmw-vat { color: var(--color-ink); margin: 0 0 var(--space-md); }
+  .bmw-prices { list-style: none; margin: 0; padding: 0; }
+  .bmw-prices li { padding: var(--space-md) 0; border-top: 1px solid var(--color-hairline); }
+  .bmw-prices p { margin: 0; }
+  .bp-item, .bp-price { color: var(--color-ink); }
+  .bp-item span { font-weight: 400; color: var(--color-ink-muted-80); }
+  .bp-inc { color: var(--color-ink-muted-80); }
+  .bmw-price-notes { color: var(--color-ink-muted-80); margin-top: var(--space-lg); }
+  .bmw-price-notes p { margin: 0 0 var(--space-xs); }
+
+  .bmw-info { margin: 0; }
+  .bmw-info div { padding: var(--space-md) 0; border-top: 1px solid var(--color-hairline); }
+  .bmw-info dt { color: var(--color-ink); font-weight: 600; }
+  .bmw-info dd { margin: 4px 0 0; color: var(--color-ink-muted-80); }
+
+  .faq-item { padding: var(--space-md) 0; border-top: 1px solid var(--color-hairline); }
+  .faq-item h3 { margin: 0 0 6px; color: var(--color-ink); }
+  .faq-item p { margin: 0; color: var(--color-ink-muted-80); max-width: 68ch; }
+
+  @media (min-width: 835px) {
+    .bmw-groups { grid-template-columns: repeat(2, 1fr); column-gap: var(--space-xxl); }
+    .bmw-prices li { display: grid; grid-template-columns: 1.1fr 1.1fr 1.6fr; gap: 20px; align-items: baseline; }
+    .bmw-info div { display: grid; grid-template-columns: 8em 1fr; gap: 20px; }
+    .bmw-info dd { margin: 0; }
+  }
+</style>

@@ -19,7 +19,7 @@ const { label, heading, sub, img, imgAlt } = Astro.props;
       <div class="page-hero-text-inner">
         <p class="page-hero-label t-caption-strong">{label}</p>
         <h1 class="t-display-lg">{heading}</h1>
-        {sub && <p class="page-hero-sub t-lead">{sub}</p>}
+        {sub && <p class="page-hero-sub t-lead">{sub}</p>}<slot />{/* 버튼 자리(선택). 비우면 아무것도 나오지 않는다 */}
       </div>
     </div>
     <div class="page-hero-media">

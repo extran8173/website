@@ -1,7 +1,7 @@
 ---
 // 사이트맵 lastmod — 이 페이지 내용을 고칠 때 함께 갱신한다.
 // CI 는 shallow clone 이라 git 이력으로 파일별 수정일을 알 수 없어 값을 직접 적는다.
-export const LASTMOD = '2026-12-22';
+export const LASTMOD = '2026-12-24';
 // 서비스 — 메인터넌스(소모품 교환) 대표 + 고장 진단 보조 구조.
 // 기준: docs/기획/page_services.md (문서도 이 방향으로 동기화 예정)
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -133,6 +133,7 @@ const maintenanceGroups = [
           계기판 경고등, 시동 불량, 원인 모를 이상 증상은 추측으로 고치면 비용만 늘어납니다. 모터리페어는 BMW ISTA+, 벤츠 Xentry, 아우디 ODIS, VCDS, 포르쉐 PIWIS로 차량 데이터를 직접 읽고, 필요하면 Picoscope(전기 신호 계측기)로 센서·배선 신호까지 확인해 원인을 짚습니다.
         </p>
         <p class="svc-item-cap t-caption">브랜드 전용 진단기 보유 — <a href="/equipment/">진단 장비 페이지에서 실물을 확인하세요 →</a></p>
+        <p class="svc-item-cap t-caption">BMW는 증상별 정비 기록과 비용을 한곳에 모았습니다 — <a href="/dongtan-bmw-repair/">동탄 BMW 정비 보기 →</a></p>
       </div>
       <ImageSlot id="IMG-004" label="포르쉐 PIWIS 전용 진단 화면" alt="포르쉐 PIWIS 전용 진단 화면" ratio="4 / 3" />
     </div>

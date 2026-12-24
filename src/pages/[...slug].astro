@@ -9,6 +9,7 @@ import CaseCard from '../components/CaseCard.astro';
 import { cta } from '../data/business.ts';
 import { casePostNode, faqNode } from '../data/structuredData.ts';
 import { everyDtc } from '../data/everydtc.ts';
+import { canonicalBrand } from '../data/caseBrands.ts';
 import caseSymptoms from '../data/case-symptoms.json';
 
 export async function getStaticPaths() {
@@ -21,6 +22,7 @@ export async function getStaticPaths() {
     'robots.txt', 'favicon.ico', 'apple-touch-icon.png',
     'og-default.jpg', 'sitemap-index.xml', 'sitemap-0.xml',
     'dongtan-import-car-specialty-motor-repair-introduction', // 업체 소개 정적 페이지 (WP 슬러그 승계)
+    'dongtan-bmw-repair', // 동탄 BMW 정비 안내 (사례 아님)
     'bmw-b46-b48-engine-common-problems', // B46·B48 정리 글 (사례 아님)
   ]);
   const seen = new Set<string>();
@@ -180,6 +182,8 @@ const schema = [
           {symptomLinks.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.title}</a></li>)}
         </ul>
       </section>
+    )}{/* BMW 글에만. 위와 같은 이유로 붙여 쓴다 */ canonicalBrand(d.brand) === 'BMW' && (
+      <p class="case-brand-guide">다른 BMW는 어떤 증상으로 왔는지, 비용은 얼마인지 <a href="/dongtan-bmw-repair/">동탄 BMW 정비</a>에 모아 두었어요.</p>
     )}
 
     <p class="case-outro t-caption">바쁜 일정에도 찾아주셔서 고맙습니다. 언제나 안전운전입니다. 모터리페어</p>
@@ -233,6 +237,8 @@ const schema = [
   .case-symptoms h2 { color: var(--color-ink); margin: 0 0 var(--space-sm); }
   .case-symptoms ul { list-style: none; margin: 0; padding: 0; }
   .case-symptoms a { display: inline-block; padding: 10px 0; }
+
+  .case-brand-guide { color: var(--color-ink-muted-80); margin: var(--space-lg) 0 0; }
 
   .case-outro { color: var(--color-ink-muted-48); margin-top: var(--space-xxl); text-align: center; }
 

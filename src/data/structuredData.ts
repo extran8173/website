@@ -150,6 +150,20 @@ export function breadcrumbNode(site: URL, trail: Crumb[]): Node {
   };
 }
 
+/** BMW 정비 안내 페이지의 서비스 노드. 제공자는 기존 #business 를 가리킨다 (2026-12-24, PM 039). */
+export function bmwServiceNode(site: URL, { canonical, description }: { canonical: string; description: string }): Node {
+  return {
+    '@type': 'Service',
+    '@id': `${canonical}#service`,
+    name: 'BMW 정비',
+    serviceType: 'BMW 정비',
+    description,
+    url: canonical,
+    provider: businessRef(site),
+    areaServed: [...business.seoRegions],
+  };
+}
+
 /** FAQ 노드. 페이지당 1개. */
 export function faqNode(canonical: string, faqs: readonly { q: string; a: string }[]): Node {
   return {
