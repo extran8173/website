@@ -68,6 +68,14 @@
   {
    "slug": "dpf-light",
    "title": "DPF 경고등이 떴어요"
+  },
+  {
+   "slug": "adblue-warning",
+   "title": "요소수 경고등이 떴어요"
+  },
+  {
+   "slug": "white-smoke",
+   "title": "배기구에서 흰 연기가 나요"
   }
  ]
 }
