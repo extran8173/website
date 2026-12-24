@@ -21,7 +21,7 @@ export const partsGroups: PartsGroup[] = [
   { h: '냉각 · 공조', what: '워터펌프, 써머스탯, 라디에이터, 호스', brands: [
     b('behr', 'BEHR', '베어'), b('pierburg', 'PIERBURG', '피어버그'), b('wahler', 'WAHLER', '발러'), b('graf', 'GRAF', '그라프'), b('saleri', 'SALERI', '살레리'), b('rein', 'REIN', '라인'), b('nissens', 'NISSENS', '니센스')] },
   { h: '필터', what: '오일필터, 에어클리너, 캐빈필터, 연료필터', brands: [
-    b('mann', 'MANN-FILTER', '만필터'), b('hengst', 'HENGST', '헹스트'), b('knecht', 'KNECHT', '크네히트')] },
+    b('mann', 'MANN-FILTER', '만필터'), b('hengst', 'HENGST', '헹스트'), b('knecht', 'KNECHT', '크네히트'), b('heidel', 'HEIDEL', '하이델')] },
   { h: '센서 · 점화 · 전기', what: '산소 센서, 점화 코일, 플러그, 스타터모터', brands: [
     b('bosch', 'BOSCH', '보쉬'), b('vdo', 'VDO', '브이디오'), b('hella', 'HELLA', '헬라'), b('valeo', 'VALEO', '발레오'), b('denso', 'DENSO', '덴소'), b('ngk', 'NGK', '엔지케이'), b('beru', 'BERU', '베루'), b('eldor', 'ELDOR', '엘도르'), b('delphi', 'DELPHI', '델파이')] },
   { h: '터보차저', what: '터보차저와 관련 부품', brands: [
