@@ -39,7 +39,9 @@ const filters = [
 />
 
 <section class="cases-body container">
-  <p class="cases-intro t-body">{intro}</p>{/* 정리 글 링크 — 전체·BMW 목록의 첫 페이지에만 (대표 지시 2026-12-23). 앞 태그에 붙여 쓴다: 떼면 링크 없는 목록에도 빈칸이 생겨 새 글 알림에 바뀐 쪽으로 잡힌다 */ page.currentPage === 1 && ['all', 'bmw'].includes(currentKey) && (
+  <p class="cases-intro t-body">{intro}</p>{/* 「동탄 BMW 정비」 링크 — BMW 목록의 첫 페이지에만 (PM 043, 2026-12-24) */ page.currentPage === 1 && currentKey === 'bmw' && (
+    <a class="cases-guide t-caption" href="/dongtan-bmw-repair/">BMW 정비, 증상별 사례와 비용 보기 →</a>
+  )}{/* 정리 글 링크 — 전체·BMW 목록의 첫 페이지에만 (대표 지시 2026-12-23). 앞 태그에 붙여 쓴다: 떼면 링크 없는 목록에도 빈칸이 생겨 새 글 알림에 바뀐 쪽으로 잡힌다 */ page.currentPage === 1 && ['all', 'bmw'].includes(currentKey) && (
     <a class="cases-guide t-caption" href="/bmw-b46-b48-engine-common-problems/">BMW B46·B48 엔진 고질병 정리 보기 →</a>
   )}
 
@@ -74,7 +76,7 @@ const filters = [
   .cases-body { padding-block: var(--space-section); }
   .cases-intro { color: var(--color-ink-muted-80); margin: 0 0 var(--space-lg); max-width: 62ch; }
 
-  .cases-guide { display: inline-block; padding: 12px 0; margin: calc(-1 * var(--space-sm)) 0 var(--space-sm); }
+  .cases-guide { display: inline-block; padding: 12px 0; margin: calc(-1 * var(--space-sm)) 24px var(--space-sm) 0; }
 
   .cases-filter {
     display: flex;
@@ -100,12 +102,12 @@ const filters = [
     color: var(--color-on-dark);
   }
 
-  .cases-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-lg); }
-  @media (min-width: 641px) { .cases-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1024px) { .cases-grid { grid-template-columns: repeat(3, 1fr); } }
+  .cases-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  @media (min-width: 641px) { .cases-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .cases-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
   .cases-cta { background: var(--color-surface-tile-1); color: var(--color-on-dark); padding-block: var(--space-section); text-align: center; }
-  .cases-cta .t-tagline { margin: 0 0 var(--space-lg); }
+  .cases-cta .t-tagline { margin: 0 0 var(--space-lg); word-break: keep-all; }
   .cases-cta-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
   .cases-cta :global(.btn-naver) { color: var(--color-on-dark); border-color: var(--color-on-dark); }
 </style>

@@ -28,9 +28,10 @@ const { text, caption } = Astro.props;
     padding-block: var(--space-section);
     text-align: center;
   }
-  .cta-text { margin: 0 0 var(--space-lg); color: var(--color-on-dark); }
+  /* keep-all — 좁은 화면에서 「말씀해 주 / 세요」처럼 낱말 가운데가 끊기지 않게 (PM 043) */
+  .cta-text { margin: 0 0 var(--space-lg); color: var(--color-on-dark); word-break: keep-all; }
   .cta-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-  .cta-caption { margin: var(--space-lg) 0 0; color: var(--color-body-muted); }
+  .cta-caption { margin: var(--space-lg) 0 0; color: var(--color-body-muted); word-break: keep-all; }
   /* 다크 타일 위 고스트 네이버 버튼 가독 확보 */
   .cta-section :global(.btn-naver) { color: var(--color-on-dark); border-color: var(--color-on-dark); }
 </style>
