@@ -129,7 +129,7 @@ export const accessRegionLabel = business.accessRegions.map((r) => r.name).join(
 export const navItems = [
   { label: '홈', href: '/' },
   { label: '서비스', href: '/services/' },
-  { label: '정비 비용', href: '/pricing/' },
+  { label: '부품·비용', href: '/pricing/' },
   { label: '정비 사례', href: '/cases/' },
   { label: '진단 장비', href: '/equipment/' },
   { label: '소개', href: '/dongtan-import-car-specialty-motor-repair-introduction/' },

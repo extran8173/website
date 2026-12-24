@@ -14,3 +14,7 @@
 # 네이버는 임시값(플레이스 방문자 리뷰 목록). 스마트플레이스 영수증 리뷰 작성 링크 확보 시 교체.
 /r/google  https://g.page/r/CSJsB5pPLTq_EBM/review  302
 /r/naver   https://m.place.naver.com/place/1323147007/review/visitor  302
+
+# 부품 브랜드 페이지를 정비 비용 페이지 앞부분으로 합침(2026-12-24)
+/parts/  /pricing/#parts  301
+/parts   /pricing/#parts  301
