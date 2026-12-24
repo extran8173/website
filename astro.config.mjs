@@ -38,6 +38,7 @@ const STATIC_PAGE_SOURCES = {
   equipment: 'src/pages/equipment.astro',
   location: 'src/pages/location.astro',
   cases: 'src/pages/cases/[...page].astro',
+  parts: 'src/pages/parts.astro',
   'dongtan-bmw-repair': 'src/pages/dongtan-bmw-repair.astro',
   'bmw-b46-b48-engine-common-problems': 'src/pages/bmw-b46-b48-engine-common-problems.astro',
   'dongtan-import-car-specialty-motor-repair-introduction':

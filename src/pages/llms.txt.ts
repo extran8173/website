@@ -25,6 +25,7 @@ import { vatNotice, priceRows, engineOilNote, fluids, diagnosisFee } from '../da
 import { title as casesTitle, description as casesDesc } from './cases/[...page].astro';
 import { title as b46Title, description as b46Desc } from './bmw-b46-b48-engine-common-problems.astro';
 import { title as bmwTitle, description as bmwDesc } from './dongtan-bmw-repair.astro';
+import { title as partsTitle, description as partsDesc } from './parts.astro';
 import { title as equipmentTitle, description as equipmentDesc } from './equipment.astro';
 import { title as aboutTitle, description as aboutDesc } from './dongtan-import-car-specialty-motor-repair-introduction.astro';
 import { title as locationTitle, description as locationDesc } from './location.astro';
@@ -73,6 +74,7 @@ export const GET: APIRoute = async ({ site }) => {
     { title: casesTitle, path: '/cases/', description: casesDesc },
     { title: b46Title, path: '/bmw-b46-b48-engine-common-problems/', description: b46Desc },
     { title: bmwTitle, path: '/dongtan-bmw-repair/', description: bmwDesc },
+    { title: partsTitle, path: '/parts/', description: partsDesc },
     { title: equipmentTitle, path: '/equipment/', description: equipmentDesc },
     { title: aboutTitle, path: '/dongtan-import-car-specialty-motor-repair-introduction/', description: aboutDesc },
     { title: locationTitle, path: '/location/', description: locationDesc },

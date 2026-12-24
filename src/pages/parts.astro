@@ -1,0 +1,181 @@
+---
+// 사이트맵 lastmod — 이 페이지 내용을 고칠 때 함께 갱신한다.
+export const LASTMOD = '2026-12-24';
+// 사용하는 부품 브랜드 — 시안 (대표 결정 2026-12-24). 브랜드 목록과 로고 넣는 법: src/data/partsBrands.ts
+// ⚠️ 위쪽 사례 사진은 우리 정비 사례에 있는 사진과 사실만 쓴다. 공식 대리점·파트너로 읽힐 말은 쓰지 않는다.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaSection from '../components/CtaSection.astro';
+import { business, cta } from '../data/business.ts';
+import { partsGroups, boxedLogos, brandSites } from '../data/partsBrands.ts';
+import sachs from '../content/cases/bmw-330i-exhaust-vanos-rear-shock-absorber/images/24.webp';
+import ina from '../content/cases/bmw-330i-exhaust-vanos-rear-shock-absorber/images/04.webp';
+import varta from '../content/cases/bmw-740ld-차고주저앉음/images/17.webp';
+import ate from '../content/cases/benz-e450-rear-air-spring-replacement/images/11.webp';
+
+export const title = '사용하는 부품 브랜드 | 동탄 모터리페어';
+export const description =
+  '모터리페어가 수입차 정비에 쓰는 부품 브랜드를 하체, 브레이크, 냉각, 전기 등 분야별로 정리했어요. 실제 정비 사례에서 쓴 부품 사진도 볼 수 있어요. 부품 A/S 1년/2만km. 동탄·화성·오산·평택 수입차 정비.';
+const path = '/parts/';
+
+const used: { brand: string; part: string; slug: string; img: ImageMetadata | string }[] = [
+  { brand: 'LEMFÖRDER', part: '앞쪽 로우암(위가 새 부품, 아래가 떼어 낸 부품)', slug: 'bmw-x3-front-lower-arm-noise-repair', img: '/img/cases/bmw-x3-front-lower-arm-noise-repair/11.webp' },
+  { brand: 'ARNOTT', part: '앞쪽 에어 쇽업쇼바', slug: 'benz-e400-air-suspension-replacement-arnott', img: '/img/cases/benz-e400-air-suspension-replacement-arnott/11.webp' },
+  { brand: 'ATE', part: '뒤쪽 에어스프링', slug: 'benz-e450-rear-air-spring-replacement', img: ate },
+  { brand: 'SACHS', part: '뒤쪽 쇽업쇼바', slug: 'bmw-330i-exhaust-vanos-rear-shock-absorber', img: sachs },
+  { brand: 'INA', part: '배기 바노스(캠축 각도를 조절하는 장치)', slug: 'bmw-330i-exhaust-vanos-rear-shock-absorber', img: ina },
+  { brand: 'BOSCH', part: '산소 센서', slug: 'benz-e300-engine-light-pcv-lambda-sensor-repair', img: '/img/cases/benz-e300-engine-light-pcv-lambda-sensor-repair/10.webp' },
+  { brand: 'VARTA', part: 'AGM 배터리', slug: 'bmw-740ld-차고주저앉음', img: varta },
+];
+const bySlug = new Map((await getCollection('cases')).map((c) => [c.data.slug, c.data]));
+const caseOf = (slug: string) => {
+  const d = bySlug.get(slug);
+  if (!d) throw new Error(`[parts] 없는 사례 글: "${slug}"`);
+  return d;
+};
+
+const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/brands/*.{svg,png,webp}', { eager: true });
+const logoOf = (id: string) => Object.entries(logos).find(([p]) => p.split('/').pop()!.replace(/\.\w+$/, '') === id)?.[1].default;
+// 로고마다 가로세로 비율이 달라 높이만 맞추면 크기가 들쭉날쭉하다 → 넓이를 비슷하게 맞춘다.
+const fit = (id: string, l: ImageMetadata) => {
+  const [area, maxW, maxH] = boxedLogos.has(id) ? [4300, 128, 46] : [4500, 136, 50];
+  const r = l.width / l.height;
+  const w = Math.min(maxW, maxH * r, Math.sqrt(area * r));
+  return { width: Math.round(w), height: Math.round(w / r) };
+};
+const total = partsGroups.reduce((n, g) => n + g.brands.length, 0);
+---
+
+<BaseLayout title={title} description={description} path={path} breadcrumbs={[{ name: '사용하는 부품 브랜드', path }]}>
+  <section class="p-hero">
+    <div class="container">
+      <p class="p-label t-caption-strong">사용하는 부품 브랜드</p>
+      <h1 class="t-display-lg">어떤 부품으로 고치는지<br />보여 드려요</h1>
+      <p class="p-sub t-lead">안 보이는 곳에 들어가는 부품일수록 어느 회사 것인지 알고 맡기시면 좋겠어요. 모터리페어가 쓰는 브랜드 {total}개를 분야별로 정리했어요.</p>
+    </div>
+  </section>
+
+  <section class="p-sec">
+    <div class="container">
+      <h2 class="t-display-md">부품 사용 예</h2>
+      <p class="p-intro t-body">쓰는 부품 가운데 몇 가지만 사진으로 보여 드려요. 정비하면서 직접 찍었고, 누르면 그 차의 정비 기록이 열려요.</p>
+      <ul class="p-used">
+        {used.map((u) => (
+          <li>
+            <a href={`/${u.slug}/`}>
+              <span class="p-photo">
+                {typeof u.img === 'string'
+                  ? <img src={u.img} alt={`${u.brand} ${u.part}`} loading="lazy" decoding="async" />
+                  : <Image src={u.img} alt={`${u.brand} ${u.part}`} widths={[360, 640]} sizes="(min-width: 835px) 25vw, 50vw" />}
+              </span>
+              <span class="p-brand">{u.brand}</span>
+              <span class="p-part t-body">{u.part}</span>
+              <span class="p-car t-caption">{caseOf(u.slug).car_model}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="p-sec parchment">
+    <div class="container">
+      <h2 class="t-display-md">분야별 브랜드</h2>
+      <p class="p-intro t-body">같은 부품이라도 차종과 상태에 따라 맞는 브랜드가 달라요. 로고를 누르면 그 회사 공식 사이트가 열려요.</p>
+      <div class="p-groups">
+        {partsGroups.map((g) => (
+          <section class="p-group">
+            <div class="p-group-head">
+              <h3>{g.h}</h3>
+              <p class="t-caption">{g.what}</p>
+            </div>
+            <div>
+              <ul class="p-brands">
+                {g.brands.filter((x) => logoOf(x.id)).map((x) => {
+                  const logo = logoOf(x.id)!;
+                  return (
+                    <li>
+                      <a href={brandSites[x.id]} target="_blank" rel="noopener noreferrer nofollow" aria-label={`${x.ko} 공식 사이트(새 탭에서 열림)`}>
+                        <span class="p-mark"><img class:list={{ boxed: boxedLogos.has(x.id) }} src={logo.src} alt={x.name} {...fit(x.id, logo)} loading="lazy" /></span>
+                        <span class="p-ko t-caption">{x.ko}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+              {g.brands.some((x) => !logoOf(x.id)) && (
+                <p class="p-more t-caption"><span>그 밖에</span>{g.brands.filter((x) => !logoOf(x.id)).map((x) => `${x.name}(${x.ko})`).join(', ')}</p>
+              )}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="p-sec">
+    <div class="container">
+      <h2 class="t-display-md">부품은 이렇게 정해요</h2>
+      <dl class="p-info t-body">
+        <div><dt>고르는 기준</dt><dd>OEM·OE·애프터마켓 파츠를 상황과 예산에 맞게 안내해요.</dd></div>
+        <div><dt>작업 전 안내</dt><dd>원인을 확인한 뒤 작업 전에 견적을 안내하고, 승인해 주신 뒤에 시작해요.</dd></div>
+        <div><dt>부품 A/S</dt><dd>교환한 부품은 차량 제작사 기준과 동일하게 {business.warranty.period} / {business.warranty.distance} 동안 A/S를 적용해요.</dd></div>
+      </dl>
+      <p class="p-note t-caption">각 브랜드 이름과 로고는 해당 회사의 상표예요. 모터리페어는 이 부품들을 구입해 정비에 쓰는 정비소이며, 각 브랜드의 공식 대리점이 아니에요.</p>
+    </div>
+  </section>
+
+  <CtaSection text="타시는 차의 모델과 증상을 말씀해 주세요." caption={cta.naverFallback} />
+</BaseLayout>
+
+<style>
+  .p-hero { background: var(--color-surface-tile-1); color: var(--color-on-dark); padding-block: 72px 64px; word-break: keep-all; }
+  .p-hero h1 { color: var(--color-on-dark); margin: 0 0 var(--space-md); }
+  .p-label { color: var(--color-primary-on-dark); margin: 0 0 var(--space-xs); }
+  .p-sub { color: var(--color-body-muted); margin: 0; max-width: 34em; }
+
+  .p-sec { background: var(--color-canvas); padding-block: var(--space-section); word-break: keep-all; overflow-wrap: anywhere; }
+  .p-sec.parchment { background: var(--color-canvas-parchment); }
+  .p-sec h2 { color: var(--color-ink); margin: 0 0 var(--space-md); }
+  .p-intro { color: var(--color-ink-muted-80); margin: 0 0 var(--space-xl); }
+
+  .p-used { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .p-used a { display: block; color: var(--color-ink); text-decoration: none; }
+  .p-photo { display: block; aspect-ratio: 4 / 3; border-radius: var(--rounded-lg); overflow: hidden; background: var(--color-divider-soft); margin-bottom: 12px; }
+  .p-photo :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .p-brand { display: block; font-size: 19px; font-weight: 700; letter-spacing: .01em; }
+  .p-part { display: block; color: var(--color-ink-muted-80); }
+  .p-car { display: block; color: var(--color-ink-muted-48); margin-top: 2px; }
+
+  .p-groups { display: grid; gap: var(--space-xxl); }
+  .p-group-head h3 { color: var(--color-ink); font-size: 21px; font-weight: 600; line-height: 1.4; margin: 0; }
+  .p-group-head p { color: var(--color-ink-muted-80); margin: 2px 0 14px; }
+  .p-brands { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .p-brands li { background: var(--color-canvas); border: 1px solid var(--color-hairline); border-radius: var(--rounded-md); text-align: center; min-width: 0; }
+  .p-brands a { display: block; padding: 20px 10px 14px; border-radius: inherit; text-decoration: none; }
+  @media (hover: hover) { .p-brands li:hover { border-color: var(--color-primary); } }
+  .p-mark { display: flex; align-items: center; justify-content: center; height: 54px; }
+  .p-mark img { max-width: 100%; height: auto; }
+  .p-mark img.boxed { border-radius: 4px; }
+  .p-ko { display: block; color: var(--color-ink-muted-48); margin-top: 10px; }
+  .p-more { color: var(--color-ink-muted-80); margin: 12px 0 0; }
+  .p-more span { color: var(--color-ink-muted-48); margin-right: 8px; }
+
+  .p-info { margin: 0; }
+  .p-info div { padding: var(--space-md) 0; border-top: 1px solid var(--color-hairline); }
+  .p-info dt { color: var(--color-ink); font-weight: 600; }
+  .p-info dd { margin: 4px 0 0; color: var(--color-ink-muted-80); }
+  .p-note { color: var(--color-ink-muted-48); margin: var(--space-xl) 0 0; }
+
+  @media (min-width: 835px) {
+    .p-hero { padding-block: 104px 88px; }
+    .p-used { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 20px; }
+    .p-group { display: grid; grid-template-columns: 13em 1fr; gap: 24px; align-items: start; }
+    .p-group-head p { margin-bottom: 0; }
+    .p-brands { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .p-info div { display: grid; grid-template-columns: 8em 1fr; gap: 20px; }
+    .p-info dd { margin: 0; }
+  }
+</style>
