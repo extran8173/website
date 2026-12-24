@@ -1,1 +1,68 @@
-[]
+[
+ {
+  "code": "P0300",
+  "cases": [
+   {
+    "title": "2008년식 렉서스 IS250 엔진 부조 원인 분석 : 피코스코프를 활용한 실린더헤드 밸브 정밀 진단 사례",
+    "url": "https://motorrepair.co.kr/lexus-is250-cylinder-head-valve-diagnosis-picoscope/",
+    "date": "2026-04-02",
+    "vehicle": "렉서스 IS250 (2008년식)"
+   }
+  ]
+ },
+ {
+  "code": "P0305",
+  "cases": [
+   {
+    "title": "2008년식 렉서스 IS250 엔진 부조 원인 분석 : 피코스코프를 활용한 실린더헤드 밸브 정밀 진단 사례",
+    "url": "https://motorrepair.co.kr/lexus-is250-cylinder-head-valve-diagnosis-picoscope/",
+    "date": "2026-04-02",
+    "vehicle": "렉서스 IS250 (2008년식)"
+   }
+  ]
+ },
+ {
+  "code": "P0306",
+  "cases": [
+   {
+    "title": "2008년식 렉서스 IS250 엔진 부조 원인 분석 : 피코스코프를 활용한 실린더헤드 밸브 정밀 진단 사례",
+    "url": "https://motorrepair.co.kr/lexus-is250-cylinder-head-valve-diagnosis-picoscope/",
+    "date": "2026-04-02",
+    "vehicle": "렉서스 IS250 (2008년식)"
+   }
+  ]
+ },
+ {
+  "code": "P0674",
+  "cases": [
+   {
+    "title": "재규어 XE 2.0D 엔진경고등·주행거리제한, 예열플러그 교환",
+    "url": "https://motorrepair.co.kr/%EB%8F%99%ED%83%84-%EC%9E%AC%EA%B7%9C%EC%96%B4-xe-%EC%97%94%EC%A7%84%EA%B2%BD%EA%B3%A0%EB%93%B1-%EC%98%88%EC%97%B4%ED%94%8C%EB%9F%AC%EA%B7%B8-%EC%A0%95%EB%B9%84/",
+    "date": "2025-09-08",
+    "vehicle": "재규어 XE 2.0D (2016년식)"
+   }
+  ]
+ },
+ {
+  "code": "P06E9",
+  "cases": [
+   {
+    "title": "폭스바겐 아테온 시동 안 걸림 현상 정밀 진단 및 발레오 스타터모터 교체 수리",
+    "url": "https://motorrepair.co.kr/volkswagen-arteon-starter-motor-fault-repair/",
+    "date": "2026-06-30",
+    "vehicle": "폭스바겐 아테온 2.0 TDI (2019년식)"
+   }
+  ]
+ },
+ {
+  "code": "P2463",
+  "cases": [
+   {
+    "title": "포르쉐 카이엔 디젤 엔진 경고등 DPF 막힘 클리닝 리빌드 정비",
+    "url": "https://motorrepair.co.kr/porsche-cayenne-dpf-cleaning/",
+    "date": "2026-10-18",
+    "vehicle": "포르쉐 카이엔 디젤 (2015년식)"
+   }
+  ]
+ }
+]
